@@ -33,7 +33,7 @@ The reader is the PO: smart, busy, not technical. No branch names, no jargon.
    ## Stuck
    - #n <what> is blocked by <why>; suggested way out: ...
 
-   ## Coming next (top of Ready)
+   ## Coming next (top of Todo)
    1. ...
    ```
 4. Print it. Post it only if asked: as a comment on a "Status" item

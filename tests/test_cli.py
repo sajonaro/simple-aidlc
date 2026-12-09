@@ -58,13 +58,13 @@ class CliCase(unittest.TestCase):
         return provider
 
 
-def story(n=7, stage="Ready", **kw):
+def story(n=7, stage="Todo", **kw):
     labels = kw.pop("labels", {"type:story", "area:web"})
     return core.Item(n, kw.pop("title", "Overdue list"), stage=stage, labels=labels, **kw)
 
 
 class Claim(CliCase):
-    def test_claims_ready_story_and_warns_on_area(self):
+    def test_claims_todo_story_and_warns_on_area(self):
         p = self.use(FakeProvider([story(), story(8, "In Progress", title="Other", assignees=["ann"])]))
         code, out, _ = call("claim", "7")
         self.assertEqual(code, 0)
@@ -109,7 +109,7 @@ class Commands(CliCase):
 
     def test_board_puts_po_queue_first(self):
         self.use(FakeProvider([story(1, "Shaping", title="Refund limits", labels={"type:story", "needs-po"}),
-                               story(2, "Done", title="Old"), story(3, "Ready", title="Crash")]))
+                               story(2, "Done", title="Old"), story(3, "Todo", title="Crash")]))
         code, out, _ = call("board")
         self.assertTrue(out.startswith("WAITING FOR PO"))
         self.assertIn("#1 [story] Refund limits {needs-po}", out)

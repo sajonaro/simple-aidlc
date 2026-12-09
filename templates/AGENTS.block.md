@@ -1,21 +1,23 @@
 ## AI-DLC: how work happens in this repo
 
-This repo follows the AI-DLC process in `.aidlc/PROCESS.md`. Read it before
-shaping or building anything. In short:
+This repo follows the AI-DLC process in `docs/aidlc/process.md`. Read it before
+shaping or building anything. Guides for people are next to it. In short:
 
 - **Backlog:** items on the board of this repo's host: GitHub, GitLab or Azure
   DevOps (see `.aidlc/config.json`). Always go through `.aidlc/bin/aidlc`,
   never the host's own CLI, so every host behaves the same.
-  Stages: Inbox → Shaping → Ready → In Progress → In Review → Done.
+  Stages: Inbox → Shaping → Todo → In Progress → In Review → Done.
 - **Product truth:** `knowledge/`. Read the relevant parts before you work;
   update them in the same PR when behaviour, rules or terms change.
-- **No item, no work.** Start coding only on a Ready item claimed with
+- **No item, no work.** Start coding only on a Todo item claimed with
   `.aidlc/bin/aidlc claim <n>`, on its own branch, with a PR that says
   `Closes #<n>`. Do not touch items or branches claimed by someone else.
 - **Stay in scope.** If the story is wrong or incomplete, stop and ask on the
   item (label `needs-po`); never expand scope silently.
 - **Mechanics go through the CLI** (`.aidlc/bin/aidlc --help`): show, new,
   edit, comment, stage moves, claims, board, overlap, pr create/view/diff/comment.
+  If you have the `aidlc_*` MCP tools (`aidlc_claim`, `aidlc_move`, ...), you
+  may use them in place of the CLI: they run the same commands.
 
 ### Workflows (skills)
 
@@ -26,8 +28,8 @@ and follow it.
 | When | Workflow |
 |---|---|
 | New request, PRD, notes or file in `inbox/` | `.aidlc/skills/aidlc-intake/SKILL.md` |
-| Make a Shaping story Ready, apply PO answers | `.aidlc/skills/aidlc-refine/SKILL.md` |
+| Get a Shaping story into Todo, apply PO answers | `.aidlc/skills/aidlc-refine/SKILL.md` |
 | Plan a story before building | `.aidlc/skills/aidlc-plan/SKILL.md` |
-| Build a Ready item, open the PR | `.aidlc/skills/aidlc-build/SKILL.md` |
+| Build a Todo item, open the PR | `.aidlc/skills/aidlc-build/SKILL.md` |
 | Review a PR against its story | `.aidlc/skills/aidlc-review/SKILL.md` |
 | Status report for the PO | `.aidlc/skills/aidlc-status/SKILL.md` |

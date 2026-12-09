@@ -25,7 +25,7 @@ STAGE_TAG = "stage:"
 
 DEFAULT_TYPES = {"request": "Issue", "epic": "Epic", "story": "User Story", "task": "Task", "bug": "Bug"}
 DEFAULT_STATES = {
-    "default": {"Inbox": "New", "Shaping": "New", "Ready": "New",
+    "default": {"Inbox": "New", "Shaping": "New", "Todo": "New",
                 "In Progress": "Active", "In Review": "Resolved", "Done": "Closed"},
     "Task": {"In Review": "Active"},
     "Issue": {"In Review": "Active"},
@@ -234,7 +234,7 @@ class AzureDevOps(Provider):
             "If your process is not Agile (e.g. Scrum or Basic), edit work_item_types and states in "
             ".aidlc/config.json (Scrum: story -> 'Product Backlog Item', states New/Approved/Committed/Done).",
             "Board: add a query 'aidlc board' (Tags contains 'aidlc', grouped by Tags) or, for one column "
-            "per stage, split the Kanban columns into Inbox/Shaping/Ready/In Progress/In Review/Done and set "
+            "per stage, split the Kanban columns into Inbox/Shaping/Todo/In Progress/In Review/Done and set "
             "kanban_column_field in config (find it as WEF_..._Kanban.Column in `az boards work-item show --id <n>`).",
             "Tell the PO to create requests as work items of type "
             f"'{self.cfg['work_item_types']['request']}' with the tags 'aidlc; stage:Inbox'.",

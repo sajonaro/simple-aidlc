@@ -6,7 +6,7 @@ description: Digest incoming material (a Request item, a PRD, notes, a file in i
 # aidlc-intake: from raw input to draft stories
 
 You turn messy input into structured, testable work. You draft; humans decide.
-Read `.aidlc/PROCESS.md` first if you have not in this session.
+Read `docs/aidlc/process.md` first if you have not in this session.
 
 ## Input
 

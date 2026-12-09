@@ -25,7 +25,7 @@ class GitHubAdapter(unittest.TestCase):
     def test_list_maps_items_and_defaults_untriaged_to_inbox(self):
         patch_run(self, gh_board([
             {"id": "I1", "content": {"number": 1, "title": "A", "type": "Issue", "repository": "o/r"},
-             "stage": "Ready", "labels": ["type:story"], "assignees": ["ann"]},
+             "stage": "Todo", "labels": ["type:story"], "assignees": ["ann"]},
             {"id": "I2", "content": {"number": 2, "title": "B", "type": "Issue", "repository": "o/r"},
              "labels": ["type:request"]},
             {"id": "I3", "content": {"number": 3, "title": "PR", "type": "PullRequest"}},
@@ -33,7 +33,7 @@ class GitHubAdapter(unittest.TestCase):
         ]))
         items = get_provider(GH_CFG).list()
         self.assertEqual([(i.number, i.stage, i.type, i.assignees) for i in items],
-                         [(1, "Ready", "story", ["ann"]), (2, "Inbox", "request", [])])
+                         [(1, "Todo", "story", ["ann"]), (2, "Inbox", "request", [])])
 
     def test_set_stage_adds_missing_item_then_edits(self):
         shell = patch_run(self, gh_board([]))
@@ -54,10 +54,10 @@ class GitLabAdapter(unittest.TestCase):
     def test_get_splits_stage_from_labels(self):
         patch_run(self, FakeShell().on(["glab", "api", "projects/grp%2Fapp/issues/5"], {
             "iid": 5, "title": "T", "description": "D", "state": "opened",
-            "labels": ["type:story", "area:web", "stage::Ready"], "assignees": [{"username": "ann", "id": 7}],
+            "labels": ["type:story", "area:web", "stage::Todo"], "assignees": [{"username": "ann", "id": 7}],
             "web_url": "u"}))
         item = get_provider(GL_CFG).get(5)
-        self.assertEqual((item.stage, item.type, item.areas, item.assignees), ("Ready", "story", {"area:web"}, ["ann"]))
+        self.assertEqual((item.stage, item.type, item.areas, item.assignees), ("Todo", "story", {"area:web"}, ["ann"]))
 
     def test_set_stage_uses_scoped_label(self):
         shell = patch_run(self, FakeShell())
@@ -91,10 +91,10 @@ class AzureAdapter(unittest.TestCase):
                                     "System.AssignedTo": {"uniqueName": "ann@acme.com"}}}
 
     def test_item_mapping(self):
-        patch_run(self, FakeShell().on(["az", "boards", "work-item", "show"], self.wi(tags="aidlc; area:web; stage:Ready")))
+        patch_run(self, FakeShell().on(["az", "boards", "work-item", "show"], self.wi(tags="aidlc; area:web; stage:Todo")))
         item = get_provider(AZ_CFG).get(8)
         self.assertEqual((item.type, item.stage, item.areas, item.body, item.assignees),
-                         ("story", "Ready", {"area:web"}, "Hello", ["ann@acme.com"]))
+                         ("story", "Todo", {"area:web"}, "Hello", ["ann@acme.com"]))
 
     def test_set_stage_rewrites_stage_tag_and_maps_state(self):
         shell = patch_run(self, FakeShell().on(["az", "boards", "work-item", "show"], self.wi()))

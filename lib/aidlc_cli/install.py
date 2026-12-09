@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import shutil
 from pathlib import Path
 
@@ -17,6 +18,24 @@ def _detect_provider(target: Path) -> str:
         return core.parse_remote(url).get("provider") or "github"
     except AidlcError:
         return "github"
+
+
+# Claude Code starts project servers in the project root; Cursor needs the folder spelled out.
+MCP_CONFIGS = {
+    ".mcp.json": {"command": "sh", "args": [".aidlc/bin/aidlc", "mcp"]},
+    ".cursor/mcp.json": {"command": "sh", "args": ["${workspaceFolder}/.aidlc/bin/aidlc", "mcp"]},
+}
+
+
+def _register_mcp(path: Path, server: dict) -> None:
+    """Add or refresh the aidlc entry in an MCP config file; other servers are kept."""
+    try:
+        data = json.loads(path.read_text()) if path.exists() else {}
+    except json.JSONDecodeError as exc:
+        raise AidlcError(f"{path} is not valid JSON ({exc}); fix it and re-run install") from exc
+    data.setdefault("mcpServers", {})["aidlc"] = server
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(data, indent=2) + "\n")
 
 
 def install(target: Path, provider: str | None = None, force: bool = False) -> list[str]:
@@ -47,9 +66,18 @@ def install(target: Path, provider: str | None = None, force: bool = False) -> l
     report.append("  updated  .aidlc/lib/aidlc_cli/")
     put(src / "bin/aidlc", ".aidlc/bin/aidlc", managed=True)
     (target / ".aidlc/bin/aidlc").chmod(0o755)
-    put(src / "PROCESS.md", ".aidlc/PROCESS.md", managed=True)
-    for img in sorted((src / "img").glob("*.svg")):
-        put(img, f".aidlc/img/{img.name}", managed=True)
+    put(src / "docker/Dockerfile", ".aidlc/docker/Dockerfile", managed=True)
+    # Docs for people: visible in docs/aidlc/, with the same relative links as in aidlc's docs/.
+    for doc in sorted((src / "docs").glob("*.md")):
+        put(doc, f"docs/aidlc/{doc.name}", managed=True)
+    for img in sorted((src / "docs/img").glob("*.svg")):
+        put(img, f"docs/aidlc/img/{img.name}", managed=True)
+    for old in (".aidlc/PROCESS.md", ".aidlc/img", ".aidlc/docs"):  # layout before 0.3
+        old_path = target / old
+        if old_path.is_dir():
+            shutil.rmtree(old_path)
+        elif old_path.exists():
+            old_path.unlink()
     (target / ".aidlc/VERSION").write_text(VERSION + "\n")
     for skill in sorted((src / "skills").iterdir()):
         s = skill / "SKILL.md"
@@ -70,6 +98,10 @@ def install(target: Path, provider: str | None = None, force: bool = False) -> l
     agents.write_text(upsert_block(agents.read_text() if agents.exists() else "", block))
     report.append("  updated  AGENTS.md (aidlc block)")
 
+    for rel, server in MCP_CONFIGS.items():
+        _register_mcp(target / rel, server)
+        report.append(f"  updated  {rel} (aidlc MCP server)")
+
     claude = target / "CLAUDE.md"
     current = claude.read_text() if claude.exists() else ""
     if "@AGENTS.md" not in current:
@@ -78,5 +110,5 @@ def install(target: Path, provider: str | None = None, force: bool = False) -> l
 
     print(f"aidlc {VERSION} installed into {target} (host: {provider})")
     print("\n".join(report))
-    print("\nNext, inside that repo: `.aidlc/bin/aidlc setup` (see README for per-host options)")
+    print("\nNext, inside that repo: `.aidlc/bin/aidlc setup` (see docs/aidlc/setup.md)")
     return report

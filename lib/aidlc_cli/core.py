@@ -10,7 +10,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from urllib.parse import urlparse
 
-STAGES = ["Inbox", "Shaping", "Ready", "In Progress", "In Review", "Done"]
+STAGES = ["Inbox", "Shaping", "Todo", "In Progress", "In Review", "Done"]
 TYPES = ["request", "epic", "story", "task", "bug"]
 CLAIMABLE_TYPES = {"story", "task", "bug"}
 FLAGS = ("needs-po", "blocked", "ai-draft")

@@ -198,8 +198,8 @@ def cmd_claim(args) -> int:
         problems.append(f"it is already claimed by {', '.join('@' + o for o in others)}")
     if item.type not in CLAIMABLE_TYPES:
         problems.append("only stories, tasks and bugs can be claimed (epics are split first)")
-    if item.stage not in ("Ready", "In Progress"):
-        problems.append(f"it is in '{item.stage or 'no stage'}', not 'Ready' (refine it first)")
+    if item.stage not in ("Todo", "In Progress"):
+        problems.append(f"it is in '{item.stage or 'no stage'}', not 'Todo' (refine it first)")
     if "blocked" in item.labels:
         problems.append("it is labelled 'blocked'")
     if problems and not args.force:
@@ -312,6 +312,11 @@ def cmd_pr_comment(args) -> int:
     return 0
 
 
+def cmd_mcp(args) -> int:
+    from .mcp import serve
+    return serve(build_parser(), main)
+
+
 # --------------------------------------------------------------------------- #
 # parser
 # --------------------------------------------------------------------------- #
@@ -392,7 +397,7 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("stage", help=" | ".join(STAGES))
     s.set_defaults(func=cmd_move)
 
-    s = sub.add_parser("claim", help="take a Ready item: assign you, In Progress, branch")
+    s = sub.add_parser("claim", help="take a Todo item: assign you, In Progress, branch")
     s.add_argument("number", type=int)
     s.add_argument("--no-branch", action="store_true")
     s.add_argument("--force", action="store_true")
@@ -433,6 +438,9 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("id", type=int)
     _text_args(s)
     s.set_defaults(func=cmd_pr_comment)
+
+    s = sub.add_parser("mcp", help="serve these commands as MCP tools over stdio, for AI assistants")
+    s.set_defaults(func=cmd_mcp)
     return p
 
 

@@ -1,6 +1,6 @@
 """GitLab: Issues + an issue Board whose lists are scoped labels `stage::<Stage>`.
 
-Scoped labels are exclusive, so adding `stage::Ready` removes `stage::Shaping`
+Scoped labels are exclusive, so adding `stage::Todo` removes `stage::Shaping`
 automatically: the stage cannot get out of sync. Uses `glab api` only.
 """
 
@@ -15,7 +15,7 @@ from ..core import LABELS, STAGES, AidlcError, Item, PullRequest, normalize_stag
 from . import Provider
 
 STAGE_PREFIX = "stage::"
-STAGE_COLORS = {"Inbox": "#9e9e9e", "Shaping": "#fbca04", "Ready": "#0e8a16",
+STAGE_COLORS = {"Inbox": "#9e9e9e", "Shaping": "#fbca04", "Todo": "#0e8a16",
                 "In Progress": "#1d76db", "In Review": "#5319e7", "Done": "#333333"}
 
 

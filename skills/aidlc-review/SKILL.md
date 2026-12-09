@@ -17,7 +17,7 @@ A PR number, or a story number (find its PR with
 2. **AC by AC:** for each AC, find the test or manual check that proves it.
    Read the test: does it really check the AC, or something nearby? Mark each
    AC `covered`, `weak` (say why) or `missing`.
-3. **Definition of Done** (`.aidlc/PROCESS.md`): CI status (ask the user or
+3. **Definition of Done** (`docs/aidlc/process.md`): CI status (ask the user or
    check the PR page if you cannot see it), unrelated changes, `knowledge/` updated when it
    should be, ADR when a decision was made.
 4. **Code:** correctness bugs first, then security, then clarity. Skip style

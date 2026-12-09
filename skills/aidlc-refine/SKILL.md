@@ -1,11 +1,11 @@
 ---
 name: aidlc-refine
-description: Take a story in Shaping, check it against the Definition of Ready, apply PO answers, split it if too big, and move it to Ready. Use when a story needs to become buildable or after the PO answered questions.
+description: Take a story in Shaping, check it against the Definition of Ready, apply PO answers, split it if too big, and move it to Todo. Use when a story needs to become buildable or after the PO answered questions.
 ---
 
-# aidlc-refine: make a story Ready
+# aidlc-refine: get a story into Todo
 
-Read `.aidlc/PROCESS.md` (Definition of Ready) first if you have not in this
+Read `docs/aidlc/process.md` (Definition of Ready) first if you have not in this
 session.
 
 ## Input
@@ -34,7 +34,7 @@ label was removed since the last refine.
 6. **Decide.**
    - All Definition of Ready items pass: remove `ai-draft` if a human has read
      it (`aidlc edit <n> --remove-label ai-draft`), then run
-     `.aidlc/bin/aidlc move <n> Ready`.
+     `.aidlc/bin/aidlc move <n> Todo`.
    - Otherwise it stays in Shaping. Tell the user exactly what is missing and
      who must answer.
 7. Write the result into the item itself with
@@ -43,6 +43,6 @@ label was removed since the last refine.
 
 ## Rules
 
-- Do not move anything to Ready that still has an unchecked question.
+- Do not move anything to Todo that still has an unchecked question.
 - Keep the PO's words for the business intent; fix only structure and clarity.
-- A story nobody can test is not Ready, however clear it sounds.
+- A story nobody can test is not ready for Todo, however clear it sounds.

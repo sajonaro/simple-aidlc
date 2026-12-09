@@ -1,19 +1,19 @@
 ---
 name: aidlc-build
-description: Claim a Ready story, task or bug, implement it test-first on its own branch, keep knowledge/ in sync, and open a PR linked to the issue. Use when starting to code any backlog item.
+description: Claim a Todo story, task or bug, implement it test-first on its own branch, keep knowledge/ in sync, and open a PR linked to the issue. Use when starting to code any backlog item.
 ---
 
-# aidlc-build: from Ready to an open PR
+# aidlc-build: from Todo to an open PR
 
 ## Input
 
 An item number. If none is given, run `.aidlc/bin/aidlc board` and suggest
-the top unassigned item in **Ready** (the PO orders Ready by priority).
+the top unassigned item in **Todo** (the PO orders Todo by priority).
 
 ## Steps
 
 1. **Claim.** `.aidlc/bin/aidlc claim <n>`. It refuses if the item is not
-   Ready, is someone else's, or is blocked; do not use `--force` unless the
+   in Todo, is someone else's, or is blocked; do not use `--force` unless the
    user tells you to. It creates the branch `<n>-<slug>`. If it prints an area
    warning, show it to the user and suggest they talk to that person.
 2. **Load context.** `.aidlc/bin/aidlc show <n> --comments` (including the plan, if

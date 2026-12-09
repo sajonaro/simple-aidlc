@@ -1,6 +1,6 @@
 ---
 name: aidlc-plan
-description: Produce a short technical plan and test plan for a Ready story before building it, splitting into tasks if it needs more than one PR. Use before starting implementation of a non-trivial story.
+description: Produce a short technical plan and test plan for a Todo story before building it, splitting into tasks if it needs more than one PR. Use before starting implementation of a non-trivial story.
 ---
 
 # aidlc-plan: decide how, before building
@@ -10,7 +10,7 @@ teammate reads it in two minutes.
 
 ## Input
 
-A story number in **Ready** or **In Progress** (yours).
+A story number in **Todo** or **In Progress** (yours).
 
 ## Steps
 
@@ -37,7 +37,7 @@ A story number in **Ready** or **In Progress** (yours).
    - ... (an ADR in knowledge/decisions/ for anything someone will ask "why?" about)
    ```
 4. **Split if needed.** If it needs more than one PR, create tasks with
-   `.aidlc/bin/aidlc new --type task --stage Ready --label area:<x> ...`
+   `.aidlc/bin/aidlc new --type task --stage Todo --label area:<x> ...`
    (body starts "Part of #<story>"), and list them in the story as a checklist.
 5. If planning shows the story is wrong or unclear: stop, write the question on
    the item (`aidlc comment`), add `needs-po` (`aidlc edit <n> --add-label

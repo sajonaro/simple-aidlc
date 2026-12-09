@@ -6,7 +6,7 @@ from tests.helpers import core
 class Helpers(unittest.TestCase):
     def test_normalize_stage(self):
         self.assertEqual(core.normalize_stage("in-progress"), "In Progress")
-        self.assertEqual(core.normalize_stage("READY"), "Ready")
+        self.assertEqual(core.normalize_stage("TODO"), "Todo")
         with self.assertRaises(core.AidlcError):
             core.normalize_stage("doing")
 
@@ -57,7 +57,7 @@ class Helpers(unittest.TestCase):
 
     def test_overlapping(self):
         items = [core.Item(1, "a", stage="In Progress", labels={"area:web"}),
-                 core.Item(2, "b", stage="Ready", labels={"area:web"}),
+                 core.Item(2, "b", stage="Todo", labels={"area:web"}),
                  core.Item(3, "c", stage="In Review", labels={"area:api"}),
                  core.Item(4, "d", stage="In Progress", labels={"area:web"})]
         self.assertEqual([i.number for i in core.overlapping(items, 4, {"area:web"})], [1])

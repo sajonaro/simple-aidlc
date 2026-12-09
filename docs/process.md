@@ -32,14 +32,15 @@ decision.
 ## Where it runs
 
 The process is the same on every host; only the storage differs. Agents never
-call the host directly: they use `aidlc`, which talks to the host's CLI.
+call the host directly: they use `aidlc`, which talks to the host's CLI from
+inside a Docker container, so nobody installs Python or host tools.
 
 | | GitHub | GitLab | Azure DevOps |
 |---|---|---|---|
 | Items | Issues | Issues | Work items (type per `type:`) |
 | Board column = stage | Project field `Stage` | Scoped label `stage::<Stage>` | Tag `stage:<Stage>` + mapped State |
 | Labels (`type:`, `area:`, `needs-po`) | Labels | Labels | Tags (type = work item type) |
-| PO request form | Issue form | Issue template | New work item (guide in `.azuredevops/`) |
+| PO request form | Issue form | Issue template | New work item, tags `aidlc` + `stage:Inbox` |
 | Link PR to item | `Closes #n` | `Closes #n` | Linked work item |
 | Host CLI used by `aidlc` | `gh` | `glab` | `az` + azure-devops extension |
 
@@ -65,7 +66,7 @@ the same part of the code.
 |---|---|---|---|
 | **Inbox** | Captured, not looked at yet | Shaper, at triage | Someone ran `aidlc-intake` on it |
 | **Shaping** | Being turned into stories; questions open | Shaper, with PO | **Definition of Ready** |
-| **Ready** | Can be picked up by anyone, no questions left | Builder (`aidlc claim`) | Claimed |
+| **Todo** | Can be picked up by anyone, no questions left | Builder (`aidlc claim`) | Claimed |
 | **In Progress** | One owner, one branch | Builder | PR open, linked with `Closes #n` |
 | **In Review** | PR under review | Reviewer | **Definition of Done**, PR merged |
 | **Done** | Merged and accepted | (automatic on merge) | — |
@@ -96,7 +97,7 @@ Two labels sit across stages: `needs-po` (waiting for a PO answer) and
 
 ## Rules that keep it one project
 
-1. **No item, no work.** Every branch starts from a Ready item via
+1. **No item, no work.** Every branch starts from a Todo item via
    `aidlc claim <n>`. Agents refuse to start work without one.
 2. **One owner per item.** Claiming assigns you. Someone else's item is theirs;
    ask before touching it.
@@ -111,21 +112,20 @@ Two labels sit across stages: `needs-po` (waiting for a PO answer) and
 
 ## How the PO works
 
-1. **Bring things in.** Open a *Request* (the form or template guides you; on
-   Azure DevOps see `.azuredevops/AIDLC-PO-GUIDE.md`), or upload a PRD or
-   notes file into `inbox/` through the host's web page.
-2. **Answer questions.** Filter the board by `needs-po`. Answer in a comment;
-   remove the label when done.
-3. **Steer.** Drag items up and down within **Ready** to set priority: the top
-   is built first. Move anything back to **Shaping** if it no longer looks right.
-4. **Accept.** Items in **In Review** with user-visible changes wait for your
-   👍 comment.
-5. **Read the weekly status**: `aidlc-status` writes a plain-language summary
-   (what moved, what is stuck, what needs you).
+Browser only. Step by step, per host and with a picture of the board:
+[po-guide.md](po-guide.md).
+
+1. **Bring things in:** a *Request* item, or a document uploaded into `inbox/`.
+2. **Answer questions:** items labelled `needs-po`; reply, then remove the label.
+3. **Steer:** the order of **Todo** is the priority; the top is built first.
+4. **Accept:** user-visible items in **In Review** wait for your 👍.
+5. **Read the weekly status** that `aidlc-status` writes.
+
+Developers and reviewers: [developer-guide.md](developer-guide.md).
 
 ## Rhythm (suggested)
 
 - **Daily, async:** move your cards; the board is the stand-up.
-- **Weekly, 30 min, PO + team:** walk Shaping and Ready top to bottom, answer
-  `needs-po`, re-order Ready.
+- **Weekly, 30 min, PO + team:** walk Shaping and Todo top to bottom, answer
+  `needs-po`, re-order Todo.
 - **When a document arrives:** someone runs `aidlc-intake` within a day.

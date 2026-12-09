@@ -1,13 +1,115 @@
-#!/usr/bin/env python3
-"""aidlc launcher: runs the CLI package that sits next to this file (../lib)."""
+#!/bin/sh
+# aidlc launcher. Runs the aidlc CLI inside a Docker container, so the only thing the
+# machine needs is Docker: Python, git and the host CLIs (gh, glab, az) live in the image.
+#
+#   aidlc <command> ...      run an aidlc command (aidlc --help for the list)
+#   aidlc exec <cmd> ...     run a tool from the image, e.g. `aidlc exec gh auth login`
+#   aidlc image              build the image now (otherwise it is built on first use)
+#
+# AIDLC_NATIVE=1 runs with the local python3 instead of Docker (for developing aidlc).
+# AIDLC_HOSTS="github gitlab azure" overrides which host CLIs go into the image.
+set -eu
 
-import sys
-from pathlib import Path
+DIR=$(cd "$(dirname "$0")/.." && pwd -P)          # framework repo, or a project's .aidlc/
 
-sys.dont_write_bytecode = True  # keep product repos free of __pycache__
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "lib"))
+if [ "${AIDLC_NATIVE:-}" = 1 ]; then
+  PYTHONPATH="$DIR/lib" PYTHONDONTWRITEBYTECODE=1 exec python3 -m aidlc_cli "$@"
+fi
 
-from aidlc_cli.cli import main  # noqa: E402
+die() { echo "aidlc: $*" >&2; exit 2; }
+command -v docker >/dev/null 2>&1 || die "Docker is required: https://docs.docker.com/get-docker/"
 
-if __name__ == "__main__":
-    sys.exit(main())
+# --- the repo to work in -------------------------------------------------------
+# Installed copy: the project that holds .aidlc/. Framework copy: the git repo around $PWD.
+if [ "$(basename "$DIR")" = .aidlc ]; then
+  ROOT=$(dirname "$DIR")
+else
+  ROOT=$(pwd -P)
+  while [ "$ROOT" != / ] && [ ! -e "$ROOT/.git" ]; do ROOT=$(dirname "$ROOT"); done
+  [ "$ROOT" = / ] && ROOT=$(pwd -P)
+fi
+case "$ROOT$DIR$HOME" in *" "*) die "paths with spaces are not supported yet ($ROOT)" ;; esac
+case "$(pwd -P)/" in "$ROOT"/*) WORKDIR=$(pwd -P) ;; *) WORKDIR=$ROOT ;; esac
+
+# --- which host CLIs the image needs --------------------------------------------
+provider_arg() {
+  while [ $# -gt 0 ]; do
+    case "$1" in --provider) echo "${2:-}"; return ;; --provider=*) echo "${1#--provider=}"; return ;; esac
+    shift
+  done
+}
+hosts() {
+  [ -n "${AIDLC_HOSTS:-}" ] && { echo "$AIDLC_HOSTS"; return; }
+  p=$(provider_arg "$@")
+  if [ -z "$p" ] && [ -f "$ROOT/.aidlc/config.json" ]; then
+    p=$(sed -n 's/.*"provider"[^"]*"\([a-z]*\)".*/\1/p' "$ROOT/.aidlc/config.json" | head -n 1)
+  fi
+  if [ -z "$p" ] && [ -f "$ROOT/.git/config" ]; then
+    if grep -qiE 'dev\.azure\.com|visualstudio\.com' "$ROOT/.git/config"; then p=azure
+    elif grep -qi 'gitlab' "$ROOT/.git/config"; then p=gitlab
+    fi
+  fi
+  echo "${p:-github}"
+}
+HOSTS=$(hosts "$@")
+
+# --- the image -------------------------------------------------------------------
+SUM=$(cksum < "$DIR/docker/Dockerfile" | cut -d' ' -f1)
+IMAGE="aidlc-tools:$SUM-$(echo "$HOSTS" | tr ' ' '-')"
+build() {
+  echo "aidlc: building the toolbox image for: $HOSTS (first run only, takes a minute)" >&2
+  docker build -t "$IMAGE" --build-arg HOSTS="$HOSTS" "$DIR/docker" >&2 \
+    || die "image build failed"
+}
+if [ "${1:-}" = image ]; then build; echo "$IMAGE"; exit 0; fi
+docker image inspect "$IMAGE" >/dev/null 2>&1 || build
+
+# --- mounts: the repo, aidlc's code, your logins -----------------------------------
+MOUNTS="-v $ROOT:$ROOT"
+case "$DIR/" in "$ROOT"/*) ;; *) MOUNTS="$MOUNTS -v $DIR:$DIR:ro" ;; esac
+
+if [ "${1:-}" = install ]; then                      # install writes into another repo
+  shift; target=""; skip=""
+  for a in "$@"; do
+    if [ -n "$skip" ]; then skip=""; continue; fi
+    case "$a" in --provider) skip=1 ;; -*) ;; *) [ -z "$target" ] && target=$a ;; esac
+  done
+  [ -n "$target" ] && [ -d "$target" ] || die "install: '$target' is not a directory"
+  T=$(cd "$target" && pwd -P)
+  MOUNTS="$MOUNTS -v $T:$T"
+  set -- install "$@"
+fi
+
+H=/aidlc-home
+for h in $HOSTS; do                                   # so `aidlc exec gh auth login` persists
+  case "$h" in
+    github) mkdir -p "$HOME/.config/gh" ;;
+    gitlab) mkdir -p "$HOME/.config/glab-cli" ;;
+    azure)  mkdir -p "$HOME/.azure" ;;
+  esac
+done
+[ -d "$HOME/.config/gh" ]       && MOUNTS="$MOUNTS -v $HOME/.config/gh:$H/.config/gh"
+[ -d "$HOME/.config/glab-cli" ] && MOUNTS="$MOUNTS -v $HOME/.config/glab-cli:$H/.config/glab-cli"
+[ -d "$HOME/.azure" ]           && MOUNTS="$MOUNTS -v $HOME/.azure:$H/.azure"
+[ -f "$HOME/.gitconfig" ]       && MOUNTS="$MOUNTS -v $HOME/.gitconfig:$H/.gitconfig:ro"
+[ -f "$HOME/.git-credentials" ] && MOUNTS="$MOUNTS -v $HOME/.git-credentials:$H/.git-credentials:ro"
+
+ENVS=""
+for v in GH_TOKEN GITHUB_TOKEN GH_HOST GH_ENTERPRISE_TOKEN GITLAB_TOKEN GITLAB_HOST GLAB_TOKEN \
+         AZURE_DEVOPS_EXT_PAT; do
+  eval "[ -n \"\${$v:-}\" ]" && ENVS="$ENVS -e $v"
+done
+
+TTY=""
+[ -t 0 ] && [ -t 1 ] && TTY="-t"
+
+if [ "${1:-}" = exec ]; then
+  shift
+  [ $# -gt 0 ] || die "usage: aidlc exec <command> [args...]"
+  # shellcheck disable=SC2086  # MOUNTS/ENVS are deliberately split into words
+  exec docker run --rm -i $TTY --user "$(id -u):$(id -g)" $MOUNTS $ENVS -w "$WORKDIR" "$IMAGE" "$@"
+fi
+
+# shellcheck disable=SC2086
+exec docker run --rm -i $TTY --user "$(id -u):$(id -g)" $MOUNTS $ENVS -w "$WORKDIR" \
+  -e PYTHONPATH="$DIR/lib" "$IMAGE" python3 -m aidlc_cli "$@"
