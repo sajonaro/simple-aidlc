@@ -92,6 +92,8 @@ Two labels sit across stages: `needs-po` (waiting for a PO answer) and
 - [ ] CI is green. No unrelated changes in the diff.
 - [ ] `knowledge/` updated if behaviour, rules or terms changed; an ADR exists
       for any decision someone will ask "why?" about later.
+- [ ] Anything the builder had to work out that was not written down is now in
+      `knowledge/` (a convention, a trap, a rule), in a line or two with a path.
 - [ ] Reviewed by a human who did not write it.
 - [ ] The PO (or their delegate) accepted it, for user-visible stories.
 
@@ -122,6 +124,16 @@ Browser only. Step by step, per host and with a picture of the board:
 5. **Read the weekly status** that `aidlc-status` writes.
 
 Developers and reviewers: [developer-guide.md](developer-guide.md).
+
+## Starting in an existing project
+
+The process is the same; only the starting point differs. Once, one developer
+runs `aidlc-adopt` with an AI assistant. It drafts `knowledge/` from the code
+(with a source path for every claim), defines the `area:*` labels and the
+folders they cover, puts the open issues on the board, and moves in-flight work
+to In Progress or In Review. All of it lands in one PR. The team reviews that
+PR as carefully as code, because every later task builds on it. The PO decides
+which old issues to close.
 
 ## Rhythm (suggested)
 

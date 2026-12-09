@@ -7,8 +7,11 @@ shaping or building anything. Guides for people are next to it. In short:
   DevOps (see `.aidlc/config.json`). Always go through `.aidlc/bin/aidlc`,
   never the host's own CLI, so every host behaves the same.
   Stages: Inbox → Shaping → Todo → In Progress → In Review → Done.
-- **Product truth:** `knowledge/`. Read the relevant parts before you work;
-  update them in the same PR when behaviour, rules or terms change.
+- **Product truth:** `knowledge/`. Start from its index, `knowledge/README.md`,
+  and read only the sections the task needs. A story's `area:*` label maps to
+  folders in `knowledge/architecture.md#areas`. Update `knowledge/` in the same
+  PR when behaviour, rules or terms change, and record what you had to work out
+  that was not written down.
 - **No item, no work.** Start coding only on a Todo item claimed with
   `.aidlc/bin/aidlc claim <n>`, on its own branch, with a PR that says
   `Closes #<n>`. Do not touch items or branches claimed by someone else.
@@ -27,6 +30,7 @@ and follow it.
 
 | When | Workflow |
 |---|---|
+| Existing project: first-time onboarding (run once) | `.aidlc/skills/aidlc-adopt/SKILL.md` |
 | New request, PRD, notes or file in `inbox/` | `.aidlc/skills/aidlc-intake/SKILL.md` |
 | Get a Shaping story into Todo, apply PO answers | `.aidlc/skills/aidlc-refine/SKILL.md` |
 | Plan a story before building | `.aidlc/skills/aidlc-plan/SKILL.md` |

@@ -129,7 +129,7 @@ def cmd_show(args) -> int:
 
 def cmd_list(args) -> int:
     provider = _provider()
-    items = provider.list(include_closed=args.all)
+    items = provider.untracked() if args.untracked else provider.list(include_closed=args.all)
     if args.type:
         items = [i for i in items if i.type == core.normalize_type(args.type)]
     if args.stage:
@@ -363,6 +363,8 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--label", action="append")
     s.add_argument("--mine", action="store_true")
     s.add_argument("--all", action="store_true", help="include Done / closed")
+    s.add_argument("--untracked", action="store_true",
+                   help="open items on the host that are not on the board yet (put them there with `add`)")
     s.add_argument("--json", action="store_true")
     s.set_defaults(func=cmd_list)
 

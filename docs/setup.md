@@ -45,8 +45,15 @@ under a minute (a few minutes for Azure DevOps).
    - Azure DevOps: check that `work_item_types` and `states` in
      `.aidlc/config.json` match your process (the default is Agile).
    - GitLab: nothing to do.
-6. **Fill in `knowledge/`.** At least `product.md` (who the users are) and
-   `glossary.md`. Agents read these before they write anything.
+6. **Fill in `knowledge/`.** Agents read it before they write anything.
+   - **New project:** at least `product.md` (who the users are) and
+     `glossary.md`, by hand.
+   - **Existing project** (code, issues, work in flight): run the
+     `aidlc-adopt` workflow with an AI assistant (`/aidlc-adopt` in Claude
+     Code). It drafts `knowledge/` from the code, defines `area:*` labels
+     mapped to folders, puts the open issues on the board, and attaches
+     in-flight branches and PRs, all in one PR for the team to review. See
+     [developer-guide.md](developer-guide.md#adopting-an-existing-project).
 7. **Commit:** `git add -A && git commit -m "Adopt aidlc"`
 8. **Share the guides** in `docs/aidlc/`: [po-guide.md](po-guide.md) with the
    PO, [developer-guide.md](developer-guide.md) with developers.

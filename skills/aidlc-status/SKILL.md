@@ -14,6 +14,11 @@ The reader is the PO: smart, busy, not technical. No branch names, no jargon.
    branch) for what landed in the period (default: last 7 days). Compare with
    the previous status report if there is one.
 2. Group by epic where you can (epic checklists say which story belongs where).
+   **Knowledge check (for the team, not the PO):** read the `Surveyed:` line
+   at the top of `knowledge/architecture.md`. If it is there, run
+   `git diff --stat <sha>..HEAD` and compare with the **Areas** table: list
+   areas whose folders changed a lot since (many files, or new folders that
+   belong to no area). Those parts of `knowledge/` may be out of date.
 3. Write:
 
    ```markdown
@@ -35,7 +40,12 @@ The reader is the PO: smart, busy, not technical. No branch names, no jargon.
 
    ## Coming next (top of Todo)
    1. ...
+
+   ## For the team: knowledge check
+   - area:billing: 34 files changed since the survey; re-check `architecture.md#areas`
+   - `src/reports/` belongs to no area yet
    ```
+   Leave the knowledge check out when there is nothing to report.
 4. Print it. Post it only if asked: as a comment on a "Status" item
    (`.aidlc/bin/aidlc comment <n> --body-file <tmp>`), or save it where the
    user says.

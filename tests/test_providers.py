@@ -136,3 +136,33 @@ class AzureAdapter(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class Untracked(unittest.TestCase):
+    """`list --untracked`: the host's open items that are not on the board yet."""
+
+    def test_github_subtracts_board_items_from_open_issues(self):
+        shell = gh_board([{"id": "I1", "content": {"number": 1, "title": "A", "type": "Issue", "repository": "o/r"}}])
+        shell.on(["gh", "issue", "list"], [{"number": 1, "title": "A"}, {"number": 2, "title": "Old bug",
+                                           "labels": [{"name": "bug"}], "assignees": [{"login": "ann"}]}])
+        patch_run(self, shell)
+        items = get_provider(GH_CFG).untracked()
+        self.assertEqual([(i.number, i.title, i.labels, i.assignees) for i in items],
+                         [(2, "Old bug", {"bug"}, ["ann"])])
+
+    def test_gitlab_returns_issues_without_a_stage_label(self):
+        patch_run(self, FakeShell().on(["glab", "api"], [
+            {"iid": 1, "title": "On board", "state": "opened", "labels": ["stage::Todo"]},
+            {"iid": 2, "title": "Legacy", "state": "opened", "labels": ["bug"]}]))
+        self.assertEqual([i.number for i in get_provider(GL_CFG).untracked()], [2])
+
+    def test_azure_queries_open_items_without_the_aidlc_tag(self):
+        shell = patch_run(self, FakeShell().on(["az", "boards", "query"], [
+            {"id": 3, "fields": {"System.Title": "Legacy", "System.State": "Active", "System.Tags": "",
+                                 "System.WorkItemType": "Bug"}}]))
+        items = get_provider(AZ_CFG).untracked()
+        self.assertEqual([(i.number, i.type) for i in items], [(3, "bug")])
+        wiql = shell.ran("az", "boards", "query")[0]
+        wiql = wiql[wiql.index("--wiql") + 1]
+        self.assertIn("NOT [System.Tags] CONTAINS 'aidlc'", wiql)
+        self.assertIn("'User Story'", wiql)

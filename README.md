@@ -6,7 +6,7 @@ Product Owner take full part without ever touching git.
 
 - **Board:** the issue board of your host: GitHub, GitLab or Azure DevOps.
 - **Product knowledge:** `knowledge/` in the repo, plain Markdown.
-- **Workflows:** six skills any AI assistant can follow (Claude Code, Cursor,
+- **Workflows:** seven skills any AI assistant can follow (Claude Code, Cursor,
   Codex, …).
 - **Mechanics:** one CLI, `aidlc`, running in Docker (nothing else to
   install), with the same commands on every host and as MCP tools.
@@ -45,6 +45,6 @@ Run the same line again to upgrade.
 | `install.sh` | the one-line installer (downloads aidlc, runs `bin/aidlc install`) |
 | `bin/aidlc`, `docker/` | the launcher and the toolbox image |
 | `lib/aidlc_cli/` | the CLI, host adapters and MCP server (Python, standard library only) |
-| `skills/` | the six workflows assistants follow |
+| `skills/` | the seven workflows assistants follow |
 | `templates/` | files copied into product repos (`knowledge/`, `inbox/`, host forms, the `AGENTS.md` block) |
 | `tests/` | `bin/aidlc exec python3 -m unittest discover -s tests -t .` (runs offline) |

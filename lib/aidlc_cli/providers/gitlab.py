@@ -96,6 +96,9 @@ class GitLab(Provider):
         state = "all" if include_closed else "opened"
         return [self._item(d) for d in self._pages(f"{self.base}/issues?state={state}")]
 
+    def untracked(self) -> list[Item]:
+        return [i for i in self.list() if i.stage is None]   # on the board = has a stage:: label
+
     def create(self, type_: str, title: str, body: str, labels: list[str]) -> Item:
         d = self.api(f"{self.base}/issues", "POST", title=title, description=body,
                      labels=",".join([f"type:{type_}", *labels]))

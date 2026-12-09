@@ -21,6 +21,9 @@ class Provider:
     # backlog
     def get(self, number: int, comments: bool = False): raise NotImplementedError
     def list(self, include_closed: bool = False): raise NotImplementedError
+    def untracked(self):
+        """Open items on the host that are not on the aidlc board yet (an existing backlog)."""
+        raise NotImplementedError
     def create(self, type_: str, title: str, body: str, labels: list[str]): raise NotImplementedError
     def update(self, number: int, *, title: str | None = None, body: str | None = None,
                add_labels: tuple = (), remove_labels: tuple = (), assign_me: bool = False,

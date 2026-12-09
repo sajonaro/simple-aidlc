@@ -125,6 +125,14 @@ class GitHub(Provider):
                               stage=stage, url=c.get("url", "")))
         return items
 
+    def untracked(self) -> list[Item]:
+        on_board = {(it.get("content") or {}).get("number") for it in self._board_items()}
+        rows = self.gh_json("issue", "list", "--repo", self.repo, "--state", "open", "--limit", "1000",
+                            "--json", "number,title,labels,assignees,url") or []
+        return [Item(number=d["number"], title=d["title"], labels=set(_names(d.get("labels"))),
+                     assignees=_names(d.get("assignees")), url=d.get("url", ""))
+                for d in rows if d["number"] not in on_board]
+
     def _ensure_labels(self, labels) -> None:
         for lbl in labels:
             if lbl not in LABELS:

@@ -12,6 +12,8 @@ A PR number, or a story number (find its PR with
 
 ## Steps
 
+0. **Use a fresh session**, not the one that built the change: a reviewer
+   that shares the author's context shares its blind spots.
 1. `.aidlc/bin/aidlc pr view <pr> --comments`, `.aidlc/bin/aidlc pr diff <pr>`,
    and the linked item with `aidlc show <n> --comments` (it holds the plan).
 2. **AC by AC:** for each AC, find the test or manual check that proves it.
@@ -20,6 +22,11 @@ A PR number, or a story number (find its PR with
 3. **Definition of Done** (`docs/aidlc/process.md`): CI status (ask the user or
    check the PR page if you cannot see it), unrelated changes, `knowledge/` updated when it
    should be, ADR when a decision was made.
+   **Knowledge changes are reviewed like code:** is each new line true (check
+   the cited path), in the right file, short, and not a copy of something that
+   already lives elsewhere? A wrong knowledge line misleads every later task.
+   If your review finds a mistake the knowledge should have prevented (a rule
+   nobody wrote down), say which file and section should get the line.
 4. **Code:** correctness bugs first, then security, then clarity. Skip style
    that a linter would catch. Every finding names the file and line and says
    what goes wrong, with a concrete scenario.

@@ -28,6 +28,24 @@ told "follow `.aidlc/skills/aidlc-build/SKILL.md` for item 42". Claude Code and
 Cursor also get the CLI as MCP tools (`aidlc_board`, `aidlc_claim`, …): approve
 the `aidlc` server once when asked.
 
+## Adopting an existing project
+
+When aidlc arrives in a repo that already has code, issues and work in flight,
+one developer runs this once:
+
+1. `/aidlc-adopt` (or have your assistant follow
+   `.aidlc/skills/aidlc-adopt/SKILL.md`). It surveys the code, drafts
+   `knowledge/`, proposes `area:*` labels mapped to folders, and proposes a
+   stage for every open issue (`aidlc list --untracked` shows them).
+2. Check its proposal: are the areas the way the team talks? Is each knowledge
+   claim backed by a code path? Are the stages right? Correct it, then let it
+   apply the changes.
+3. Review the knowledge PR with the team like code. Answer or forward its
+   questions. Owners of work in progress take their items with
+   `aidlc claim <n> --no-branch`, which keeps their own branch.
+
+After that, everything below applies as usual.
+
 ## Shape work: requests → stories
 
 | Step | With an assistant | By hand |
@@ -51,6 +69,12 @@ The full checklist is in [process.md](process.md#definition-of-ready-story-task-
 | 4. Build test-first, one test per AC, named after it (`test_ac1_…`) | | small commits: `#<n> AC1: …` |
 | 5. Update `knowledge/` in the same branch if behaviour, rules or terms changed | | |
 | 6. Open the PR: links it to the item, moves the item to **In Review** | | `aidlc pr create <n> --title "…"` |
+
+How context stays small: the plan ends with a **Context** list (exact files,
+`knowledge/` sections and items, each with a reason), and the build loads only
+that. Before the PR, the build writes down anything it had to work out that
+wasn't recorded, in a line or two in `knowledge/`, so the next task starts
+with it. Reviewers check those lines like code.
 
 Two moments to stop and talk:
 

@@ -123,6 +123,16 @@ class AzureDevOps(Provider):
         rows = self.az("boards", "query", "--wiql", wiql) or []
         return [self._item(r) for r in rows]
 
+    def untracked(self) -> list[Item]:
+        types = ", ".join(f"'{t}'" for t in sorted(set(self.types.values())))
+        wiql = ("SELECT [System.Id], [System.Title], [System.State], [System.Tags], "
+                "[System.AssignedTo], [System.WorkItemType] FROM workitems WHERE "
+                "[System.TeamProject] = @project "
+                f"AND [System.WorkItemType] IN ({types}) "
+                "AND [System.State] NOT IN ('Closed', 'Done', 'Removed', 'Resolved') "
+                f"AND NOT [System.Tags] CONTAINS '{MARKER_TAG}' ORDER BY [System.ChangedDate] DESC")
+        return [self._item(r) for r in self.az("boards", "query", "--wiql", wiql) or []]
+
     def create(self, type_: str, title: str, body: str, labels: list[str]) -> Item:
         wit = self.types[type_]
         tags = "; ".join([MARKER_TAG, *labels])

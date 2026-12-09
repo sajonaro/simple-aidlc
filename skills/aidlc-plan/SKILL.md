@@ -15,9 +15,13 @@ A story number in **Todo** or **In Progress** (yours).
 ## Steps
 
 1. Read the story and its comments, the epic, the cited `knowledge/` sections,
-   `knowledge/architecture.md`, and `knowledge/decisions/`.
-2. Read the code the story touches. Find the existing patterns you should
-   follow; do not design in the abstract.
+   `knowledge/README.md` (the index), and `knowledge/decisions/` titles.
+2. **Find the code from the area, not by searching everything.** The story's
+   `area:*` labels map to folders in the **Areas** table of
+   `knowledge/architecture.md`. Start there, read the code the story touches,
+   and find the existing patterns to follow; do not design in the abstract.
+   Explore widely if you must (in a sub-agent if you have them), but write
+   down only what the build needs.
 3. Write the plan as a comment on the item
    (`.aidlc/bin/aidlc comment <n> --body-file <tmp>`):
 
@@ -26,7 +30,8 @@ A story number in **Todo** or **In Progress** (yours).
    **Approach:** 2–5 sentences.
    **Changes:** file or module → what changes (bullets).
    **Data / API changes:** none | migration, endpoint, event ... (contract first).
-   **Risks:** what could break, and who else is in this area (`.aidlc/bin/aidlc overlap <n>`).
+   **Risks:** what could break: callers and consumers of what changes, the
+   tests that cover it today, and who else is in this area (`.aidlc/bin/aidlc overlap <n>`).
 
    ## Test plan
    | AC | Test | Level |
@@ -35,6 +40,15 @@ A story number in **Todo** or **In Progress** (yours).
 
    ## Decisions
    - ... (an ADR in knowledge/decisions/ for anything someone will ask "why?" about)
+
+   ## Context
+   The build loads this and nothing else unless it has to.
+   - **Read:** `src/billing/invoice.py` (overdue rule lives here),
+     `tests/billing/test_invoice.py` (pattern to copy), ... (at most ~10 paths,
+     each with why)
+   - **Knowledge:** `knowledge/domain.md#business-rules` (BR-3), ...
+   - **Related items:** #12 (same area, in review), ...
+   - **Ignore:** `src/legacy/billing/` (looks related, is dead code)
    ```
 4. **Split if needed.** If it needs more than one PR, create tasks with
    `.aidlc/bin/aidlc new --type task --stage Todo --label area:<x> ...`
@@ -46,4 +60,6 @@ A story number in **Todo** or **In Progress** (yours).
 ## Rules
 
 - Every AC appears in the test plan. No AC, no test; no test, ask why.
+- The Context list is the hand-over to the build: exact paths and section
+  anchors, a reason for each, no "see the billing module".
 - Prefer boring, existing patterns over new ones; a new one needs an ADR.
