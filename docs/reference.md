@@ -1,94 +1,67 @@
 # Reference
 
-The details behind [setup.md](setup.md): installer options, what aidlc puts in
-your repo, how Docker is used, the CLI, and how each host stores the board.
-
-## How it fits together
+Lookup tables. To get started, see [setup.md](setup.md).
 
 ![The developer's AI agent follows the workflows, reads and writes knowledge/, and runs the aidlc CLI, which talks to GitHub, GitLab or Azure DevOps; the PO uses the host's web UI](img/aidlc-hosts.svg)
 
-## Installer options
+## Commands
 
-```bash
-curl -fsSL https://raw.githubusercontent.com/sajonaro/simple-aidlc/main/install.sh | sh -s -- [path] [--provider P] [--force]
-```
+`.aidlc/bin/aidlc <command>`; every command takes `--help`. Assistants get the
+same commands as `aidlc_*` MCP tools.
 
-| Option | Effect |
+| To | Command |
 |---|---|
-| `path` | install into another folder (default: the current one) |
-| `--provider github\|gitlab\|azure` | override the host detected from the `origin` remote |
-| `--force` | also overwrite team-owned files (templates, `knowledge/`, `inbox/`) |
-| `AIDLC_REF=v0.5.0` | install a tag or branch (default: `main`) |
-| `GH_TOKEN=…` | needed while the aidlc repo is private |
+| learn, check | `guide [topic]` · `doctor` |
+| see the board | `board` · `list [--mine] [--stage S] [--label L] [--type T]` · `show <n> --comments` |
+| find work not on the board | `list --untracked` |
+| create and change items | `new --type T --title X` · `edit <n>` · `comment <n>` |
+| move items | `move <n> <stage>` · `add <n>... --stage S` |
+| build | `claim <n>` · `overlap <n>` · `pr create <n> --title X` |
+| review | `pr find <n>` · `pr view <id>` · `pr diff <id>` · `pr comment <id>` |
+| set up, upgrade | `install <path>` · `setup` |
+| tools | `exec <cmd>` (run `gh`, `glab`, `az`, `git` from the image) · `image` · `mcp` |
 
-From a clone of aidlc: `bin/aidlc install ../my-product`.
+Stages: `Inbox`, `Shaping`, `Todo`, `In Progress`, `In Review`, `Done`.
+Types: `request`, `epic`, `story`, `task`, `bug`. Guide topics: `process`,
+`setup`, `reference`, `po`, `developer`, `workflows`.
 
-Logging in with a token instead of `auth login`: set `GH_TOKEN`,
-`GITLAB_TOKEN` or `AZURE_DEVOPS_EXT_PAT`. aidlc passes it into the container.
-
-## What lands in the product repo
-
-| Path | What | Owned by |
-|---|---|---|
-| `docs/aidlc/` | the process and the guides, for people | aidlc (refreshed on upgrade) |
-| `AGENTS.md`, `CLAUDE.md` | instructions for AI assistants (Claude Code, Codex, Cursor read them from the root) | the aidlc block is refreshed, the rest is yours |
-| `knowledge/` | product, glossary, domain, architecture, `decisions/` | your team |
-| `inbox/` | drop zone for PRDs and notes | your team |
-| `.github/` · `.gitlab/` · `.azuredevops/` | request, bug and story forms, PR template | your team |
-| `.aidlc/` | machinery: launcher, code, Dockerfile, skills, `config.json` | aidlc (config: yours) |
-| `.claude/skills/aidlc-*`, `.cursor/commands/aidlc-*` | the workflows for Claude Code and Cursor | aidlc |
-| `.mcp.json`, `.cursor/mcp.json` | the `aidlc` MCP server (other servers in them are kept) | the `aidlc` entry is aidlc's |
-
-Upgrading refreshes aidlc's files and never overwrites your team's files unless
-you pass `--force`.
-
-## How Docker is used
-
-`.aidlc/bin/aidlc` is a small `sh` script. It builds a toolbox image from
-`.aidlc/docker/Dockerfile` (Python, git and your host's CLI) on first use, in
-under a minute (a few minutes for Azure DevOps), and runs each command in a
-throwaway container:
-
-- the repo is mounted at its own path, and the container runs as your user, so
-  the files and branches it creates are yours;
-- your host login (`~/.config/gh`, `~/.config/glab-cli` or `~/.azure`),
-  `~/.gitconfig` and host tokens from the environment are passed in;
-- aidlc's code is mounted, not baked in, so upgrades don't need a rebuild.
+## Settings
 
 | Setting | Effect |
 |---|---|
+| `install.sh` argument `path` | install into another folder (default: current) |
+| `--provider github\|gitlab\|azure` | override the host detected from `origin` |
+| `--force` | on install, also overwrite your team's files |
+| `AIDLC_REF=v0.5.0` | install a given tag or branch (default: `main`) |
+| `GH_TOKEN` · `GITLAB_TOKEN` · `AZURE_DEVOPS_EXT_PAT` | log in with a token instead of `auth login` (`GH_TOKEN` is also needed to install while aidlc's repo is private) |
 | `AIDLC_HOSTS="github gitlab"` | put several host CLIs in the image |
 | `AIDLC_NATIVE=1` | skip Docker, use local Python 3.9+ |
 
-Works on Linux and macOS, and on Windows inside WSL or Git Bash. Paths with
-spaces are not supported yet.
+Installer options go after `sh -s --`. From a clone of aidlc:
+`bin/aidlc install ../my-product`.
 
-## CLI
+## What's in your repo
 
-`.aidlc/bin/aidlc <command>`. Every command takes `--help`. Assistants get the
-same commands as `aidlc_*` MCP tools.
+**Refreshed by aidlc on every upgrade:** `docs/aidlc/` (these docs), `.aidlc/`
+(launcher, code, Dockerfile, workflows), `.claude/skills/aidlc-*` and
+`.cursor/commands/aidlc-*` (the workflows for Claude Code and Cursor), the
+aidlc block in `AGENTS.md`, and the `aidlc` entry in `.mcp.json` and
+`.cursor/mcp.json`.
 
-| Command | Does |
-|---|---|
-| `guide [topic]` | how to use aidlc here: overview with this repo's state, or `process`, `setup`, `reference`, `po`, `developer`, `workflows` |
-| `install <path> [--provider P] [--force]` | install or upgrade aidlc in a repo |
-| `setup` · `doctor` | connect to the host · check login, config and access |
-| `board [--all]` · `list [--type] [--stage] [--label] [--mine]` | see the board |
-| `list --untracked` | open items on the host that aren't on the board yet |
-| `show <n> [--comments]` | one item |
-| `new --type T --title X` · `edit <n>` · `comment <n>` | create and change items |
-| `move <n> <stage>` · `add <n>... [--stage S]` | move items between stages |
-| `claim <n>` | take a Todo item: assign, In Progress, branch |
-| `overlap <n>` | in-flight work in the same `area:*` |
-| `pr create <n> --title X` | open the linked PR; item → In Review |
-| `pr find <n>` · `pr view <id>` · `pr diff <id>` · `pr comment <id>` | review helpers |
-| `mcp` | serve these commands as MCP tools over stdio (not `install`/`setup`) |
-| `exec <cmd>` · `image` | run a tool from the image · build the image now |
+**Yours, never overwritten** (unless `--force`): `knowledge/`, `inbox/`, the
+request and PR templates in `.github/`, `.gitlab/` or `.azuredevops/`,
+`.aidlc/config.json`, and everything else in `AGENTS.md`, `CLAUDE.md` and the
+MCP files.
 
-Stages: `Inbox`, `Shaping`, `Todo`, `In Progress`, `In Review`, `Done`.
-Item types: `request`, `epic`, `story`, `task`, `bug`.
+## Docker
 
-## How hosts store the board
+The first command builds a small image (Python, git, your host's CLI) and every
+command then runs in a throwaway container: as your user, on your repo, with
+your existing host login and `~/.gitconfig`. Rebuilt only when
+`.aidlc/docker/Dockerfile` changes. Linux, macOS, and Windows via WSL or Git
+Bash; paths with spaces aren't supported yet.
+
+## How each host stores the board
 
 | | GitHub | GitLab | Azure DevOps |
 |---|---|---|---|
@@ -97,4 +70,4 @@ Item types: `request`, `epic`, `story`, `task`, `bug`.
 | Labels | Labels | Labels | Tags |
 | PO request form | Issue form | Issue template | New work item, tags `aidlc` + `stage:Inbox` |
 | PR linked to item by | `Closes #n` | `Closes #n` | Linked work item |
-| Host CLI in the image | `gh` | `glab` | `az` + azure-devops extension |
+| CLI in the image | `gh` | `glab` | `az` + azure-devops extension |
