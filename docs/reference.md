@@ -18,7 +18,7 @@ same commands as `aidlc_*` MCP tools.
 | move items | `move <n> <stage>` · `add <n>... --stage S` |
 | build | `claim <n>` · `overlap <n>` · `pr create <n> --title X` |
 | review | `pr find <n>` · `pr view <id>` · `pr diff <id>` · `pr comment <id>` |
-| set up, upgrade | `install <path>` · `setup` |
+| set up, upgrade, remove | `install <path>` · `setup` · `uninstall [path]` |
 | tools | `exec <cmd>` (run `gh`, `glab`, `az`, `git` from the image) · `image` · `mcp` |
 
 Stages: `Inbox`, `Shaping`, `Todo`, `In Progress`, `In Review`, `Done`.
@@ -29,7 +29,7 @@ Types: `request`, `epic`, `story`, `task`, `bug`. Guide topics: `process`,
 
 | Setting | Effect |
 |---|---|
-| `install.sh` argument `path` | install into another folder (default: current) |
+| `install.sh` / `uninstall.sh` argument `path` | install into, or remove from, another folder (default: current) |
 | `--provider github\|gitlab\|azure` | override the host detected from `origin` |
 | `--force` | on install, also overwrite your team's files |
 | `AIDLC_REF=v0.6.0` | install a given tag or branch (default: `main`) |
@@ -52,6 +52,11 @@ aidlc block in `AGENTS.md`, and the `aidlc` entry in `.mcp.json` and
 request and PR templates in `.github/`, `.gitlab/` or `.azuredevops/`,
 `.aidlc/config.json`, and everything else in `AGENTS.md`, `CLAUDE.md` and the
 MCP files.
+
+**On uninstall:** everything in the first group goes. From the second,
+`.aidlc/installed.json` records each file install created and its content
+then; files still unchanged go, the rest stay. Repos installed before 0.6.1
+have no such record, so all of the second group stays.
 
 ## Docker
 

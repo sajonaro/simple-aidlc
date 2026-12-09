@@ -73,5 +73,14 @@ reuses that and you can skip the login line.
 
 **Upgrade:** run the install line again. Your own files are never overwritten.
 
+**Uninstall:** in the root of the repo,
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/sajonaro/simple-aidlc/main/uninstall.sh | sh
+```
+
+or `.aidlc/bin/aidlc uninstall`. Files your team changed in `knowledge/`,
+`inbox/` and the templates stay; the board on your host is not touched.
+
 Installer options, what lands where, Docker details and the CLI:
 [reference.md](reference.md).

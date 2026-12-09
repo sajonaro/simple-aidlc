@@ -146,6 +146,13 @@ def upsert_block(text: str, block: str) -> str:
     return text.rstrip("\n") + "\n\n" + managed + "\n"
 
 
+def remove_block(text: str) -> str:
+    """Take the aidlc-managed block out of a Markdown file, with the blank lines around it."""
+    pattern = re.compile(r"\n*" + re.escape(AGENTS_START) + r".*?" + re.escape(AGENTS_END) + r"\n*", re.S)
+    out = pattern.sub("\n\n", text).strip("\n")
+    return out + "\n" if out else ""
+
+
 def strip_frontmatter(text: str) -> str:
     if text.startswith("---\n"):
         end = text.find("\n---\n", 4)

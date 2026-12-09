@@ -9,7 +9,8 @@ get their own instructions from `templates/AGENTS.block.md`.
 - `skills/<name>/SKILL.md`: the workflows assistants follow
 - `lib/aidlc_cli/`: the CLI, host adapters (`providers/`), MCP server
   (`mcp.py`), `aidlc guide` (`guide.py`)
-- `bin/aidlc`, `docker/`, `install.sh`: launcher, toolbox image, installer
+- `bin/aidlc`, `docker/`, `install.sh`, `uninstall.sh`: launcher, toolbox
+  image, installer, uninstaller
 - `templates/`: copied into product repos (`common/`, plus one host folder)
 - `tests/`: offline unit tests
 

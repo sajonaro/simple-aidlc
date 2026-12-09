@@ -68,17 +68,19 @@ docker image inspect "$IMAGE" >/dev/null 2>&1 || build
 MOUNTS="-v $ROOT:$ROOT"
 case "$DIR/" in "$ROOT"/*) ;; *) MOUNTS="$MOUNTS -v $DIR:$DIR:ro" ;; esac
 
-if [ "${1:-}" = install ]; then                      # install writes into another repo
-  shift; target=""; skip=""
+case "${1:-}" in install|uninstall)                 # they may write into another repo
+  cmd=$1; shift; target=""; skip=""
   for a in "$@"; do
     if [ -n "$skip" ]; then skip=""; continue; fi
     case "$a" in --provider) skip=1 ;; -*) ;; *) [ -z "$target" ] && target=$a ;; esac
   done
-  [ -n "$target" ] && [ -d "$target" ] || die "install: '$target' is not a directory"
+  [ "$cmd" = uninstall ] && [ -z "$target" ] && target=.
+  [ -n "$target" ] && [ -d "$target" ] || die "$cmd: '$target' is not a directory"
   T=$(cd "$target" && pwd -P)
   MOUNTS="$MOUNTS -v $T:$T"
-  set -- install "$@"
-fi
+  set -- "$cmd" "$@"
+  ;;
+esac
 
 H=/aidlc-home
 for h in $HOSTS; do                                   # so `aidlc exec gh auth login` persists

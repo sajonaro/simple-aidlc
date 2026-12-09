@@ -5,7 +5,7 @@ import unittest
 from pathlib import Path
 
 from tests.helpers import core
-from aidlc_cli.install import install
+from aidlc_cli.install import install, uninstall
 
 COMMON = ["docs/aidlc/process.md", "docs/aidlc/setup.md", "docs/aidlc/reference.md", "docs/aidlc/po-guide.md",
           "docs/aidlc/developer-guide.md", "docs/aidlc/img/po-gitlab-board.svg", ".aidlc/bin/aidlc", ".aidlc/docker/Dockerfile", ".aidlc/lib/aidlc_cli/cli.py",
@@ -91,6 +91,71 @@ class Install(unittest.TestCase):
                                  capture_output=True, text=True, check=True).stdout
             self.assertIn("aidlc", out)
             self.assertFalse(list(Path(tmp).rglob("__pycache__")))
+
+
+def quiet_uninstall(*args, **kwargs):
+    with contextlib.redirect_stdout(io.StringIO()):
+        return uninstall(*args, **kwargs)
+
+
+class Uninstall(unittest.TestCase):
+    def test_fresh_install_leaves_nothing_behind(self):
+        for host in PER_HOST:
+            with self.subTest(host=host), tempfile.TemporaryDirectory() as tmp:
+                t = Path(tmp)
+                (t / ".git").mkdir()
+                quiet_install(t, provider=host)
+                quiet_uninstall(t)
+                self.assertEqual(sorted(p.name for p in t.iterdir()), [".git"])
+
+    def test_keeps_the_teams_own_work(self):
+        import json
+        with tempfile.TemporaryDirectory() as tmp:
+            t = Path(tmp)
+            (t / "AGENTS.md").write_text("# Product rules\n\nUse tabs.\n")
+            (t / "CLAUDE.md").write_text("Be terse.\n")
+            (t / ".mcp.json").write_text(json.dumps({"mcpServers": {"other": {"command": "x"}}}))
+            (t / ".claude/skills/mine").mkdir(parents=True)
+            (t / ".claude/skills/mine/SKILL.md").write_text("mine")
+            quiet_install(t, provider="github")
+            (t / "knowledge/glossary.md").write_text("team edits\n")
+            (t / "knowledge/notes.md").write_text("new file\n")
+            quiet_uninstall(t)
+            self.assertEqual((t / "AGENTS.md").read_text(), "# Product rules\n\nUse tabs.\n")
+            self.assertEqual((t / "CLAUDE.md").read_text(), "@AGENTS.md\n\nBe terse.\n")
+            self.assertEqual(json.loads((t / ".mcp.json").read_text()), {"mcpServers": {"other": {"command": "x"}}})
+            self.assertFalse((t / ".cursor").exists())
+            self.assertTrue((t / ".claude/skills/mine/SKILL.md").is_file())
+            self.assertFalse((t / ".claude/skills/aidlc-build").exists())
+            self.assertEqual((t / "knowledge/glossary.md").read_text(), "team edits\n")
+            self.assertTrue((t / "knowledge/notes.md").is_file())
+            self.assertFalse((t / "knowledge/product.md").exists())
+            for gone in (".aidlc", "docs", "inbox", ".github"):
+                self.assertFalse((t / gone).exists(), gone)
+
+    def test_install_without_a_manifest_keeps_team_files(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            t = Path(tmp)
+            quiet_install(t, provider="gitlab")
+            (t / ".aidlc/installed.json").unlink()  # installed before 0.6.1
+            quiet_uninstall(t)
+            self.assertTrue((t / "knowledge/glossary.md").is_file())
+            self.assertFalse((t / ".aidlc").exists())
+
+    def test_refuses_a_repo_without_aidlc(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            with self.assertRaises(core.AidlcError):
+                uninstall(Path(tmp))
+
+    def test_one_line_uninstaller_piped_into_sh(self):
+        import os
+        import subprocess
+        from tests.helpers import ROOT
+        with tempfile.TemporaryDirectory() as tmp:
+            quiet_install(Path(tmp), provider="github")
+            subprocess.run(["sh", "-s"], input=(ROOT / "uninstall.sh").read_text(), cwd=tmp,
+                           env={**os.environ, "AIDLC_NATIVE": "1"}, capture_output=True, text=True, check=True)
+            self.assertEqual(list(Path(tmp).iterdir()), [])
 
 
 if __name__ == "__main__":

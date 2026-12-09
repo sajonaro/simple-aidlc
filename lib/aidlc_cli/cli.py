@@ -9,7 +9,7 @@ from pathlib import Path
 
 from . import VERSION, core
 from .core import CLAIMABLE_TYPES, FLAGS, STAGES, TYPES, AidlcError, Item
-from .install import install
+from .install import install, uninstall
 from .providers import get_provider
 
 
@@ -59,6 +59,11 @@ def _print_item(item: Item) -> None:
 
 def cmd_install(args) -> int:
     install(Path(args.target), provider=args.provider, force=args.force)
+    return 0
+
+
+def cmd_uninstall(args) -> int:
+    uninstall(Path(args.target))
     return 0
 
 
@@ -344,6 +349,10 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--provider", choices=["github", "gitlab", "azure"], help="default: from the target's remote")
     s.add_argument("--force", action="store_true", help="also overwrite team-owned files")
     s.set_defaults(func=cmd_install)
+
+    s = sub.add_parser("uninstall", help="remove the process from a project repo (keeps files your team changed)")
+    s.add_argument("target", nargs="?", default=".")
+    s.set_defaults(func=cmd_uninstall)
 
     s = sub.add_parser("setup", help="connect to the host: labels, board, config")
     s.add_argument("--provider", choices=["github", "gitlab", "azure"])
