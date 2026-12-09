@@ -110,5 +110,8 @@ def install(target: Path, provider: str | None = None, force: bool = False) -> l
 
     print(f"aidlc {VERSION} installed into {target} (host: {provider})")
     print("\n".join(report))
-    print("\nNext, inside that repo: `.aidlc/bin/aidlc setup` (see docs/aidlc/setup.md)")
+    print(
+        f"\nNext: open {target} in your AI assistant and say \"teach me aidlc\""
+        " (or by hand: docs/aidlc/setup.md)"
+    )
     return report

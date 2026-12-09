@@ -48,9 +48,8 @@ main() {
   [ -f "$src/bin/aidlc" ] || die "no bin/aidlc in $src"
 
   # </dev/null: when this script is piped into sh, stdin is the script itself.
+  # install prints the next step itself.
   sh "$src/bin/aidlc" install "$target" "$@" </dev/null
-
-  say "done. Next, in $target: log in and connect the board, see docs/aidlc/setup.md (step 2 on)"
 }
 
 fetch() {
