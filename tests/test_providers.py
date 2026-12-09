@@ -1,0 +1,138 @@
+"""Each adapter builds the right host CLI calls and maps answers to the neutral model."""
+
+import json
+import unittest
+
+from tests.helpers import FakeShell, core, patch_run
+from aidlc_cli.providers import get_provider
+
+GH_CFG = {"provider": "github", "repo": "o/r", "owner": "o", "project": 1}
+GL_CFG = {"provider": "gitlab", "repo": "grp/app", "host": "gitlab.com"}
+AZ_CFG = {"provider": "azure", "org": "https://dev.azure.com/acme", "project": "Shop", "repo": "web",
+          "user": "me@acme.com"}
+
+
+def gh_board(items):
+    return (FakeShell()
+            .on(["gh", "project", "view"], {"id": "PROJ"})
+            .on(["gh", "project", "field-list"], {"fields": [{"id": "F", "name": "Stage", "options": [
+                {"id": f"OPT-{s}", "name": s} for s in core.STAGES]}]})
+            .on(["gh", "project", "item-list"], {"items": items})
+            .on(["gh", "project", "item-add"], {"id": "NEW"}))
+
+
+class GitHubAdapter(unittest.TestCase):
+    def test_list_maps_items_and_defaults_untriaged_to_inbox(self):
+        patch_run(self, gh_board([
+            {"id": "I1", "content": {"number": 1, "title": "A", "type": "Issue", "repository": "o/r"},
+             "stage": "Ready", "labels": ["type:story"], "assignees": ["ann"]},
+            {"id": "I2", "content": {"number": 2, "title": "B", "type": "Issue", "repository": "o/r"},
+             "labels": ["type:request"]},
+            {"id": "I3", "content": {"number": 3, "title": "PR", "type": "PullRequest"}},
+            {"id": "I4", "content": {"number": 4, "title": "Other", "type": "Issue", "repository": "x/y"}},
+        ]))
+        items = get_provider(GH_CFG).list()
+        self.assertEqual([(i.number, i.stage, i.type, i.assignees) for i in items],
+                         [(1, "Ready", "story", ["ann"]), (2, "Inbox", "request", [])])
+
+    def test_set_stage_adds_missing_item_then_edits(self):
+        shell = patch_run(self, gh_board([]))
+        get_provider(GH_CFG).set_stage(9, "in review")
+        edit = shell.ran("gh", "project", "item-edit")[0]
+        self.assertIn("NEW", edit)
+        self.assertIn("OPT-In Review", edit)
+
+    def test_create_reads_number_from_url(self):
+        shell = patch_run(self, FakeShell().on(["gh", "issue", "create"], "https://github.com/o/r/issues/42\n"))
+        item = get_provider(GH_CFG).create("story", "T", "B", ["area:web"])
+        self.assertEqual(item.number, 42)
+        self.assertTrue(shell.ran("gh", "label", "create", "area:web"))
+        self.assertIn("type:story,area:web", shell.ran("gh", "issue", "create")[0])
+
+
+class GitLabAdapter(unittest.TestCase):
+    def test_get_splits_stage_from_labels(self):
+        patch_run(self, FakeShell().on(["glab", "api", "projects/grp%2Fapp/issues/5"], {
+            "iid": 5, "title": "T", "description": "D", "state": "opened",
+            "labels": ["type:story", "area:web", "stage::Ready"], "assignees": [{"username": "ann", "id": 7}],
+            "web_url": "u"}))
+        item = get_provider(GL_CFG).get(5)
+        self.assertEqual((item.stage, item.type, item.areas, item.assignees), ("Ready", "story", {"area:web"}, ["ann"]))
+
+    def test_set_stage_uses_scoped_label(self):
+        shell = patch_run(self, FakeShell())
+        get_provider(GL_CFG).set_stage(5, "in-progress")
+        call = shell.calls[0]
+        self.assertEqual(call[:3], ["glab", "api", "projects/grp%2Fapp/issues/5"])
+        self.assertIn("PUT", call)
+        self.assertIn("add_labels=stage::In Progress", call)
+
+    def test_assign_me_keeps_existing_assignees(self):
+        shell = patch_run(self, FakeShell()
+                          .on(["glab", "api", "user"], {"id": 3, "username": "me"})
+                          .on(["glab", "api", "projects/grp%2Fapp/issues/5", "--hostname", "gitlab.com", "-X", "GET"],
+                              {"assignees": [{"id": 7}]}))
+        get_provider(GL_CFG).update(5, assign_me=True)
+        put = [c for c in shell.calls if "PUT" in c][0]
+        self.assertIn("assignee_ids=3,7", put)
+
+    def test_pr_find_matches_exact_reference(self):
+        shell = patch_run(self, FakeShell().on(["glab", "api"], [
+            {"iid": 1, "title": "a", "description": "Closes #5\n", "source_branch": "5-x", "target_branch": "main"},
+            {"iid": 2, "title": "b", "description": "Closes #55\n"}]))
+        self.assertEqual([p.id for p in get_provider(GL_CFG).pr_find(5)], [1])
+        self.assertTrue(shell.calls[0][2].startswith("projects/grp%2Fapp/merge_requests?state=all"))
+
+
+class AzureAdapter(unittest.TestCase):
+    def wi(self, tags="aidlc; type:x; area:web; stage:Shaping", wit="User Story", state="New"):
+        return {"id": 8, "fields": {"System.Title": "T", "System.State": state, "System.Tags": tags,
+                                    "System.WorkItemType": wit, "System.Description": "<p>Hello</p>",
+                                    "System.AssignedTo": {"uniqueName": "ann@acme.com"}}}
+
+    def test_item_mapping(self):
+        patch_run(self, FakeShell().on(["az", "boards", "work-item", "show"], self.wi(tags="aidlc; area:web; stage:Ready")))
+        item = get_provider(AZ_CFG).get(8)
+        self.assertEqual((item.type, item.stage, item.areas, item.body, item.assignees),
+                         ("story", "Ready", {"area:web"}, "Hello", ["ann@acme.com"]))
+
+    def test_set_stage_rewrites_stage_tag_and_maps_state(self):
+        shell = patch_run(self, FakeShell().on(["az", "boards", "work-item", "show"], self.wi()))
+        get_provider(AZ_CFG).set_stage(8, "In Progress")
+        upd = shell.ran("az", "boards", "work-item", "update")[0]
+        tags = next(a for a in upd if a.startswith("System.Tags="))
+        self.assertEqual(tags, "System.Tags=aidlc; type:x; area:web; stage:In Progress")
+        self.assertEqual(upd[upd.index("--state") + 1], "Active")
+
+    def test_task_in_review_stays_active(self):
+        shell = patch_run(self, FakeShell().on(["az", "boards", "work-item", "show"],
+                                               self.wi(wit="Task", state="Active")))
+        get_provider(AZ_CFG).set_stage(8, "In Review")
+        self.assertNotIn("--state", shell.ran("az", "boards", "work-item", "update")[0])
+
+    def test_create_uses_type_map_tags_and_html(self):
+        shell = patch_run(self, FakeShell().on(["az", "boards", "work-item", "create"], self.wi()))
+        get_provider(AZ_CFG).create("story", "T", "- **AC1** x", ["area:web", "ai-draft"])
+        cmd = shell.ran("az", "boards", "work-item", "create")[0]
+        self.assertEqual(cmd[cmd.index("--type") + 1], "User Story")
+        self.assertIn("System.Tags=aidlc; area:web; ai-draft", cmd)
+        self.assertIn("<li><b>AC1</b> x</li>", cmd[cmd.index("--description") + 1])
+
+    def test_list_only_aidlc_items(self):
+        shell = patch_run(self, FakeShell().on(["az", "boards", "query"], [self.wi()]))
+        items = get_provider(AZ_CFG).list()
+        wiql = shell.calls[0][shell.calls[0].index("--wiql") + 1]
+        self.assertIn("CONTAINS 'aidlc'", wiql)
+        self.assertIn("NOT [System.Tags] CONTAINS 'stage:Done'", wiql)
+        self.assertEqual(items[0].stage, "Shaping")
+
+    def test_pr_comment_posts_a_thread(self):
+        shell = patch_run(self, FakeShell())
+        get_provider(AZ_CFG).pr_comment(3, "looks good")
+        cmd = shell.calls[0]
+        self.assertIn("pullRequestThreads", cmd)
+        self.assertIn("POST", cmd)
+
+
+if __name__ == "__main__":
+    unittest.main()

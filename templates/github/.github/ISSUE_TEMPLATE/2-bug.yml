@@ -1,0 +1,26 @@
+name: Bug
+description: Something does not work as agreed.
+title: "Bug: "
+labels: ["type:bug"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What should have happened?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can we see it ourselves?
+      placeholder: "1. Log in as ... 2. Open ... 3. Click ..."
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Screenshots, links, error messages

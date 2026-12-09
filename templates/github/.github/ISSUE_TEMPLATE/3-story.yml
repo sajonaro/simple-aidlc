@@ -1,0 +1,34 @@
+name: Story (team)
+description: A shaped, testable slice. Usually created by the aidlc-intake skill.
+title: ""
+labels: ["type:story"]
+body:
+  - type: textarea
+    id: story
+    attributes:
+      label: Story
+      value: "**As a** ... **I want** ... **so that** ..."
+    validations:
+      required: true
+  - type: textarea
+    id: ac
+    attributes:
+      label: Acceptance criteria
+      value: |
+        - **AC1** Given ..., when ..., then ...
+    validations:
+      required: true
+  - type: textarea
+    id: oos
+    attributes:
+      label: Out of scope
+  - type: textarea
+    id: questions
+    attributes:
+      label: Open questions
+      value: "- [ ] Q1 (for PO): ... Default if no answer: ..."
+  - type: textarea
+    id: context
+    attributes:
+      label: Context
+      value: "Epic: # · Source: # · Knowledge: knowledge/"

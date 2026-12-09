@@ -1,0 +1,13 @@
+#!/usr/bin/env python3
+"""aidlc launcher: runs the CLI package that sits next to this file (../lib)."""
+
+import sys
+from pathlib import Path
+
+sys.dont_write_bytecode = True  # keep product repos free of __pycache__
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "lib"))
+
+from aidlc_cli.cli import main  # noqa: E402
+
+if __name__ == "__main__":
+    sys.exit(main())

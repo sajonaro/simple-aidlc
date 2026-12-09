@@ -1,0 +1,43 @@
+name: Request / idea
+description: Anything you want the product to do or change. Rough is fine; the team will shape it.
+title: "Request: "
+labels: ["type:request"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Write it the way you would explain it to a colleague. Attach PRDs, screenshots
+        or notes below (drag and drop). The team turns this into stories and will
+        come back with questions.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem are we solving, and for whom?
+      placeholder: "Shop owners can't see which invoices are overdue, so they chase customers by hand."
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: What should be possible when this is done?
+      placeholder: "An owner opens the dashboard and sees overdue invoices first, with the amount and days late."
+    validations:
+      required: true
+  - type: textarea
+    id: success
+    attributes:
+      label: How will we know it worked?
+      placeholder: "Fewer support tickets about late payments; owners use the overdue filter weekly."
+  - type: dropdown
+    id: urgency
+    attributes:
+      label: How urgent is it?
+      options:
+        - "Nice to have"
+        - "Soon (next few weeks)"
+        - "Urgent (blocks customers or a deadline)"
+  - type: textarea
+    id: material
+    attributes:
+      label: Documents, links, constraints
+      description: Drag files here, or paste links. Mention deadlines, legal or budget limits.

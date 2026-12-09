@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 640" width="1200" height="640" role="img" aria-labelledby="aidlc-hosts-title aidlc-hosts-desc">
+  <title id="aidlc-hosts-title">How aidlc plugs into GitHub, GitLab and Azure DevOps</title>
+  <desc id="aidlc-hosts-desc">A developer's AI agent follows the aidlc workflows, reads and writes the knowledge folder, and runs the aidlc CLI. The CLI talks to whichever host the project lives on (GitHub through gh, GitLab through glab, Azure DevOps through az). The Product Owner uses that host's web interface. The product repo's process files are installed from the aidlc framework repo.</desc>
+  <defs>
+    <style>
+      @import url('https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@400;500&amp;display=swap');
+      .name { font-family: Geist, Inter, 'Segoe UI', system-ui, sans-serif; font-size: 12px; font-weight: 600; fill: #cdd6f4; text-anchor: middle; }
+      .sub { font-family: 'Geist Mono', ui-monospace, Menlo, Consolas, monospace; font-size: 9px; fill: #a6adc8; text-anchor: middle; }
+      .eyebrow { font-family: 'Geist Mono', ui-monospace, Menlo, Consolas, monospace; font-size: 8px; font-weight: 500; letter-spacing: 0.16em; fill: #bac2de; }
+      .lbl { font-family: 'Geist Mono', ui-monospace, Menlo, Consolas, monospace; font-size: 8px; letter-spacing: 0.06em; fill: #bac2de; }
+      .legend { font-family: Geist, Inter, 'Segoe UI', system-ui, sans-serif; font-size: 10px; fill: #bac2de; }
+      .dep { fill: none; stroke: #bac2de; stroke-width: 1.1; marker-end: url(#aidlc-hosts-arrow); }
+      .zone { fill: #cdd6f4; fill-opacity: 0.025; stroke: #cdd6f4; stroke-opacity: 0.22; stroke-dasharray: 4,4; }
+      .backend { fill: #313244; stroke: #cdd6f4; stroke-width: 1; }
+      .store { fill: #cdd6f4; fill-opacity: 0.05; stroke: #bac2de; stroke-width: 1; }
+      .input { fill: #313244; fill-opacity: 0.45; stroke: #a6adc8; stroke-width: 1; }
+      .focal { fill: #cba6f7; fill-opacity: 0.12; stroke: #cba6f7; stroke-width: 1.3; }
+    </style>
+    <marker id="aidlc-hosts-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#bac2de"/></marker>
+  </defs>
+
+  <rect width="1200" height="640" fill="#1e1e2e"/>
+
+  <!-- zones -->
+  <rect x="296" y="120" width="464" height="320" rx="6" class="zone"/>
+  <text x="312" y="140" class="eyebrow">PRODUCT REPO</text>
+  <rect x="840" y="72" width="320" height="392" rx="6" class="zone"/>
+  <text x="856" y="92" class="eyebrow">PROJECT HOST · ONE OF</text>
+
+  <!-- dependencies (drawn before nodes) -->
+  <path d="M216,248 H248 Q256,248 256,240 V204 Q256,196 264,196 H328" class="dep"/>
+  <path d="M216,268 H568" class="dep"/>
+  <path d="M216,288 H248 Q256,288 256,296 V356 Q256,364 264,364 H328" class="dep"/>
+  <path d="M728,248 H776 Q784,248 784,240 V156 Q784,148 792,148 H872" class="dep"/>
+  <path d="M728,268 H872" class="dep"/>
+  <path d="M728,288 H776 Q784,288 784,296 V380 Q784,388 792,388 H872" class="dep"/>
+  <path d="M528,120 V72" class="dep"/>
+  <path d="M1000,512 V464" class="dep"/>
+
+  <!-- labels -->
+  <rect x="198" y="206" width="52" height="12" fill="#1e1e2e"/><text x="248" y="215" class="lbl" text-anchor="end">FOLLOWS</text>
+  <rect x="535" y="248" width="26" height="12" fill="#1e1e2e"/><text x="548" y="257" class="lbl" text-anchor="middle">RUNS</text>
+  <rect x="170" y="322" width="80" height="12" fill="#1e1e2e"/><text x="248" y="331" class="lbl" text-anchor="end">READS · WRITES</text>
+  <rect x="824" y="128" width="16" height="12" fill="#1e1e2e"/><text x="832" y="137" class="lbl" text-anchor="middle">gh</text>
+  <rect x="818" y="248" width="28" height="12" fill="#1e1e2e"/><text x="832" y="257" class="lbl" text-anchor="middle">glab</text>
+  <rect x="824" y="368" width="16" height="12" fill="#1e1e2e"/><text x="832" y="377" class="lbl" text-anchor="middle">az</text>
+  <rect x="534" y="90" width="84" height="12" fill="#1e1e2e"/><text x="536" y="99" class="lbl">INSTALLED FROM</text>
+  <rect x="1006" y="482" width="72" height="12" fill="#1e1e2e"/><text x="1008" y="491" class="lbl">USES WEB UI</text>
+
+  <!-- framework -->
+  <rect x="408" y="8" width="240" height="64" rx="6" class="store"/>
+  <text x="528" y="36" class="name">aidlc framework</text>
+  <text x="528" y="54" class="sub">home: GitHub · bin/aidlc install</text>
+
+  <!-- people -->
+  <rect x="40" y="232" width="176" height="72" rx="6" class="input"/>
+  <text x="128" y="262" class="name">Developer + AI agent</text>
+  <text x="128" y="280" class="sub">Claude Code · Cursor · Codex</text>
+  <rect x="872" y="512" width="256" height="64" rx="6" class="input"/>
+  <text x="1000" y="540" class="name">Product Owner</text>
+  <text x="1000" y="558" class="sub">board, forms, comments</text>
+
+  <!-- product repo -->
+  <rect x="328" y="160" width="200" height="72" rx="6" class="backend"/>
+  <text x="428" y="190" class="name">Workflows</text>
+  <text x="428" y="208" class="sub">.aidlc/skills · 6 skills</text>
+  <rect x="328" y="328" width="200" height="72" rx="6" class="store"/>
+  <text x="428" y="358" class="name">knowledge/</text>
+  <text x="428" y="376" class="sub">product · glossary · ADRs</text>
+  <rect x="568" y="232" width="160" height="72" rx="6" fill="#1e1e2e"/>
+  <rect x="568" y="232" width="160" height="72" rx="6" class="focal"/>
+  <text x="648" y="262" class="name">aidlc CLI</text>
+  <text x="648" y="280" class="sub">one command set</text>
+
+  <!-- hosts -->
+  <rect x="872" y="112" width="256" height="72" rx="6" class="backend"/>
+  <text x="1000" y="142" class="name">GitHub</text>
+  <text x="1000" y="160" class="sub">Issues · Projects board · PRs</text>
+  <rect x="872" y="232" width="256" height="72" rx="6" class="backend"/>
+  <text x="1000" y="262" class="name">GitLab</text>
+  <text x="1000" y="280" class="sub">Issues · Board (stage:: labels) · MRs</text>
+  <rect x="872" y="352" width="256" height="72" rx="6" class="backend"/>
+  <text x="1000" y="382" class="name">Azure DevOps</text>
+  <text x="1000" y="400" class="sub">Boards work items · Repos PRs</text>
+
+  <!-- legend -->
+  <line x1="24" y1="596" x2="1176" y2="596" stroke="#cdd6f4" stroke-opacity="0.16" stroke-width="0.8"/>
+  <text x="24" y="624" class="eyebrow" fill="#a6adc8">LEGEND</text>
+  <path d="M96,621 H132" class="dep"/><text x="140" y="624" class="legend">A depends on B (label: how)</text>
+  <rect x="320" y="614" width="24" height="14" rx="3" class="focal"/><text x="352" y="624" class="legend">The only way agents touch the host</text>
+  <rect x="560" y="614" width="24" height="14" rx="3" class="store"/><text x="592" y="624" class="legend">Versioned in git</text>
+  <rect x="704" y="614" width="24" height="14" rx="3" class="input"/><text x="736" y="624" class="legend">People</text>
+</svg>
