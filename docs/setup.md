@@ -14,6 +14,11 @@ In the root of your product repo:
 curl -fsSL https://raw.githubusercontent.com/sajonaro/simple-aidlc/main/install.sh | sh
 ```
 
+That sets up both Claude Code and Cursor, plus the host's issue templates. To
+take only what you use, add options, e.g. `| sh -s -- --claude --gitlab`
+(add `--no-templates` to skip the issue templates). All options:
+[reference.md](reference.md#settings).
+
 ## 2. Let your assistant do the rest
 
 Open the repo in Claude Code (or any AI assistant) and say:

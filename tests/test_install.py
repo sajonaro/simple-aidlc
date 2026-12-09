@@ -93,6 +93,45 @@ class Install(unittest.TestCase):
             self.assertFalse(list(Path(tmp).rglob("__pycache__")))
 
 
+class Choices(unittest.TestCase):
+    def test_claude_only_without_templates(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            t = Path(tmp)
+            quiet_install(t, provider="gitlab", assistants=["claude"], templates=False)
+            self.assertTrue((t / ".claude/skills/aidlc-build/SKILL.md").is_file())
+            self.assertTrue((t / ".mcp.json").is_file())
+            self.assertTrue((t / "CLAUDE.md").is_file())
+            self.assertTrue((t / "knowledge/glossary.md").is_file())
+            for absent in (".cursor", ".gitlab"):
+                self.assertFalse((t / absent).exists(), absent)
+
+    def test_cursor_only_writes_no_claude_files(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            t = Path(tmp)
+            quiet_install(t, provider="github", assistants=["cursor"])
+            self.assertTrue((t / ".cursor/commands/aidlc-build.md").is_file())
+            for absent in (".claude", ".mcp.json", "CLAUDE.md"):
+                self.assertFalse((t / absent).exists(), absent)
+
+    def test_narrowing_an_install_removes_the_rest_and_is_remembered(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            t = Path(tmp)
+            quiet_install(t, provider="gitlab")
+            (t / ".gitlab/issue_templates/Bug.md").write_text("ours\n")
+            quiet_install(t, provider="gitlab", assistants=["claude"], templates=False)
+            self.assertFalse((t / ".cursor").exists())
+            self.assertFalse((t / ".gitlab/issue_templates/Story.md").exists())
+            self.assertEqual((t / ".gitlab/issue_templates/Bug.md").read_text(), "ours\n")
+            quiet_install(t, provider="gitlab")  # upgrade with no flags keeps the choice
+            self.assertFalse((t / ".cursor").exists())
+            self.assertFalse((t / ".gitlab/issue_templates/Story.md").exists())
+
+    def test_cli_flags(self):
+        from aidlc_cli.cli import build_parser
+        a = build_parser().parse_args(["install", ".", "--claude", "--gitlab", "--no-templates"])
+        self.assertEqual((a.provider, a.claude, a.cursor, a.no_templates), ("gitlab", True, False, True))
+
+
 def quiet_uninstall(*args, **kwargs):
     with contextlib.redirect_stdout(io.StringIO()):
         return uninstall(*args, **kwargs)
@@ -133,13 +172,16 @@ class Uninstall(unittest.TestCase):
             for gone in (".aidlc", "docs", "inbox", ".github"):
                 self.assertFalse((t / gone).exists(), gone)
 
-    def test_install_without_a_manifest_keeps_team_files(self):
+    def test_install_without_a_manifest_removes_unchanged_templates(self):
         with tempfile.TemporaryDirectory() as tmp:
             t = Path(tmp)
             quiet_install(t, provider="gitlab")
             (t / ".aidlc/installed.json").unlink()  # installed before 0.6.1
+            (t / "knowledge/glossary.md").write_text("team edits\n")
             quiet_uninstall(t)
-            self.assertTrue((t / "knowledge/glossary.md").is_file())
+            self.assertEqual((t / "knowledge/glossary.md").read_text(), "team edits\n")
+            self.assertFalse((t / "knowledge/product.md").exists())
+            self.assertFalse((t / ".gitlab").exists())
             self.assertFalse((t / ".aidlc").exists())
 
     def test_refuses_a_repo_without_aidlc(self):

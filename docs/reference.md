@@ -30,33 +30,34 @@ Types: `request`, `epic`, `story`, `task`, `bug`. Guide topics: `process`,
 | Setting | Effect |
 |---|---|
 | `install.sh` / `uninstall.sh` argument `path` | install into, or remove from, another folder (default: current) |
-| `--provider github\|gitlab\|azure` | override the host detected from `origin` |
+| `--github` · `--gitlab` · `--azure` (or `--provider X`) | override the host detected from `origin` |
+| `--claude` · `--cursor` | install the workflows and MCP entry only for these assistants (default: both). Naming one removes the other's aidlc files; upgrades without these flags keep the last choice |
+| `--no-templates` | skip the host's issue and PR templates (`.github/`, `.gitlab/`, `.azuredevops/`); on an upgrade, unchanged ones are removed. Remembered like `--claude` |
 | `--force` | on install, also overwrite your team's files |
-| `AIDLC_REF=v0.6.0` | install a given tag or branch (default: `main`) |
+| `AIDLC_REF=v0.7.0` | install a given tag or branch (default: `main`) |
 | `GH_TOKEN` · `GITLAB_TOKEN` · `AZURE_DEVOPS_EXT_PAT` | log in with a token instead of `auth login` (`GH_TOKEN` is also needed to install while aidlc's repo is private) |
 | `AIDLC_HOSTS="github gitlab"` | put several host CLIs in the image |
 | `AIDLC_NATIVE=1` | skip Docker, use local Python 3.9+ |
 
-Installer options go after `sh -s --`. From a clone of aidlc:
+Installer options go after `sh -s --`, e.g. `sh -s -- --claude --gitlab`. From a clone of aidlc:
 `bin/aidlc install ../my-product`.
 
 ## What's in your repo
 
 **Refreshed by aidlc on every upgrade:** `docs/aidlc/` (these docs), `.aidlc/`
 (launcher, code, Dockerfile, workflows), `.claude/skills/aidlc-*` and
-`.cursor/commands/aidlc-*` (the workflows for Claude Code and Cursor), the
-aidlc block in `AGENTS.md`, and the `aidlc` entry in `.mcp.json` and
-`.cursor/mcp.json`.
+`.cursor/commands/aidlc-*` (the workflows for Claude Code and Cursor, each only
+if chosen), the aidlc block in `AGENTS.md`, and the `aidlc` entry in
+`.mcp.json` (Claude Code) and `.cursor/mcp.json` (Cursor).
 
 **Yours, never overwritten** (unless `--force`): `knowledge/`, `inbox/`, the
 request and PR templates in `.github/`, `.gitlab/` or `.azuredevops/`,
 `.aidlc/config.json`, and everything else in `AGENTS.md`, `CLAUDE.md` and the
 MCP files.
 
-**On uninstall:** everything in the first group goes. From the second,
-`.aidlc/installed.json` records each file install created and its content
-then; files still unchanged go, the rest stay. Repos installed before 0.6.1
-have no such record, so all of the second group stays.
+**On uninstall:** everything in the first group goes. From the second, files
+still unchanged go and the rest stay: unchanged since install (recorded in
+`.aidlc/installed.json`) or identical to aidlc's current template.
 
 ## Docker
 

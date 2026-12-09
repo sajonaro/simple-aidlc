@@ -11,18 +11,20 @@ from . import VERSION, core
 from .core import AidlcError, remove_block, strip_frontmatter, upsert_block
 
 FRAMEWORK_ROOT = Path(__file__).resolve().parents[2]
-# Team-owned files install created, with their hash then: uninstall removes the unchanged ones.
+# What install did: the assistants and templates chosen (kept for upgrades), and the
+# team-owned files it created with their hash then (uninstall removes the unchanged ones).
 MANIFEST = ".aidlc/installed.json"
+ASSISTANTS = ("claude", "cursor")
 
 
 def _sha(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def _read_manifest(target: Path) -> dict[str, str]:
+def _read_manifest(target: Path) -> dict:
     path = target / MANIFEST
     try:
-        return json.loads(path.read_text()).get("team_files", {}) if path.exists() else {}
+        return json.loads(path.read_text()) if path.exists() else {}
     except json.JSONDecodeError:
         return {}
 
@@ -35,10 +37,12 @@ def _detect_provider(target: Path) -> str:
         return "github"
 
 
-# Claude Code starts project servers in the project root; Cursor needs the folder spelled out.
+# Per assistant: where its copy of each workflow goes, and its MCP config. Claude Code starts
+# project servers in the project root; Cursor needs the folder spelled out.
+WORKFLOW_PATHS = {"claude": ".claude/skills/{}/SKILL.md", "cursor": ".cursor/commands/{}.md"}
 MCP_CONFIGS = {
-    ".mcp.json": {"command": "sh", "args": [".aidlc/bin/aidlc", "mcp"]},
-    ".cursor/mcp.json": {"command": "sh", "args": ["${workspaceFolder}/.aidlc/bin/aidlc", "mcp"]},
+    "claude": (".mcp.json", {"command": "sh", "args": [".aidlc/bin/aidlc", "mcp"]}),
+    "cursor": (".cursor/mcp.json", {"command": "sh", "args": ["${workspaceFolder}/.aidlc/bin/aidlc", "mcp"]}),
 }
 
 
@@ -53,14 +57,19 @@ def _register_mcp(path: Path, server: dict) -> None:
     path.write_text(json.dumps(data, indent=2) + "\n")
 
 
-def install(target: Path, provider: str | None = None, force: bool = False) -> list[str]:
+def install(target: Path, provider: str | None = None, force: bool = False,
+            assistants: list[str] | None = None, templates: bool | None = None) -> list[str]:
+    """assistants and templates default to the previous install's choice, else everything."""
     target = target.resolve()
     if not target.is_dir():
         raise AidlcError(f"{target} is not a directory")
     provider = provider or _detect_provider(target)
     src = FRAMEWORK_ROOT
     report: list[str] = []
-    team_files = _read_manifest(target)
+    state = _read_manifest(target)
+    team_files = state.get("team_files", {})
+    assistants = [a for a in ASSISTANTS if a in (assistants or state.get("assistants") or ASSISTANTS)]
+    templates = state.get("templates", True) if templates is None else templates
 
     def put(s: Path, rel_dst: str, managed: bool, transform=None) -> None:
         d = target / rel_dst
@@ -102,32 +111,43 @@ def install(target: Path, provider: str | None = None, force: bool = False) -> l
         if not s.exists():
             continue
         put(s, f".aidlc/skills/{skill.name}/SKILL.md", managed=True)
-        put(s, f".claude/skills/{skill.name}/SKILL.md", managed=True)
-        put(s, f".cursor/commands/{skill.name}.md", managed=True, transform=strip_frontmatter)
+        if "claude" in assistants:
+            put(s, WORKFLOW_PATHS["claude"].format(skill.name), managed=True)
+        if "cursor" in assistants:
+            put(s, WORKFLOW_PATHS["cursor"].format(skill.name), managed=True, transform=strip_frontmatter)
+    report += _remove_assistants(target, [a for a in ASSISTANTS if a not in assistants])
 
     # Team-owned: created once, kept afterwards unless --force.
-    for base in (src / "templates/common", src / "templates" / provider):
+    bases = [src / "templates/common"] + ([src / "templates" / provider] if templates else [])
+    for base in bases:
         for path in sorted(base.rglob("*")):
             if path.is_file():
                 put(path, path.relative_to(base).as_posix(), managed=False)
-    (target / MANIFEST).write_text(json.dumps({"team_files": team_files}, indent=2, sort_keys=True) + "\n")
+    if not templates:
+        report += _remove_unchanged(target, src / "templates" / provider, team_files)
+    (target / MANIFEST).write_text(json.dumps(
+        {"assistants": assistants, "templates": templates, "team_files": team_files},
+        indent=2, sort_keys=True) + "\n")
 
     agents = target / "AGENTS.md"
     block = (src / "templates/AGENTS.block.md").read_text()
     agents.write_text(upsert_block(agents.read_text() if agents.exists() else "", block))
     report.append("  updated  AGENTS.md (aidlc block)")
 
-    for rel, server in MCP_CONFIGS.items():
+    for assistant in assistants:
+        rel, server = MCP_CONFIGS[assistant]
         _register_mcp(target / rel, server)
         report.append(f"  updated  {rel} (aidlc MCP server)")
 
     claude = target / "CLAUDE.md"
     current = claude.read_text() if claude.exists() else ""
-    if "@AGENTS.md" not in current:
+    if "claude" in assistants and "@AGENTS.md" not in current:
         claude.write_text(("@AGENTS.md\n\n" + current) if current else "@AGENTS.md\n")
         report.append("  updated  CLAUDE.md (imports AGENTS.md)")
 
-    print(f"aidlc {VERSION} installed into {target} (host: {provider})")
+    extras = ", ".join(assistants) or "no assistant files"
+    print(f"aidlc {VERSION} installed into {target} (host: {provider}; {extras}"
+          f"{'' if templates else '; no host templates'})")
     print("\n".join(report))
     print(
         f"\nNext: open {target} in your AI assistant and say \"teach me aidlc\""
@@ -173,6 +193,46 @@ def _prune_empty_dirs(target: Path, rels: list[str]) -> None:
             d = d.parent
 
 
+def _remove_unchanged(target: Path, base: Path, team_files: dict[str, str]) -> list[str]:
+    """Remove the files copied from base that are still identical to it."""
+    report: list[str] = []
+    removed: list[str] = []
+    for path in sorted(base.rglob("*")):
+        rel = path.relative_to(base).as_posix()
+        d = target / rel
+        if path.is_file() and d.is_file() and d.read_bytes() == path.read_bytes():
+            d.unlink()
+            team_files.pop(rel, None)
+            removed.append(rel)
+            report.append(f"  removed  {rel} (unchanged template)")
+    _prune_empty_dirs(target, removed)
+    return report
+
+
+def _remove_assistants(target: Path, assistants: list[str]) -> list[str]:
+    """Remove the aidlc workflows and MCP entry of each assistant; their other files stay."""
+    report: list[str] = []
+    touched: list[str] = []
+    skills = sorted(p.name for p in (target / ".aidlc/skills").glob("*") if p.is_dir())
+    for assistant in assistants:
+        for skill in skills:
+            rel = WORKFLOW_PATHS[assistant].format(skill)
+            if rel.endswith("/SKILL.md"):
+                rel = rel.rsplit("/", 1)[0]          # the skill's folder
+            if _remove(target / rel):
+                touched.append(rel)
+                report.append(f"  removed  {rel}")
+        rel = MCP_CONFIGS[assistant][0]
+        done = _unregister_mcp(target / rel)
+        if done == "updated":
+            report.append(f"  updated  {rel} (aidlc MCP server removed)")
+        elif done == "removed":
+            touched.append(rel)
+            report.append(f"  removed  {rel}")
+    _prune_empty_dirs(target, touched)
+    return report
+
+
 def uninstall(target: Path) -> list[str]:
     """Undo install. Team-owned files go only if unchanged since install; the board is not touched."""
     target = target.resolve()
@@ -181,7 +241,7 @@ def uninstall(target: Path) -> list[str]:
     report: list[str] = []
     touched: list[str] = []
 
-    for rel, sha in sorted(_read_manifest(target).items()):
+    for rel, sha in sorted(_read_manifest(target).get("team_files", {}).items()):
         path = target / rel
         if not path.is_file():
             continue
@@ -191,13 +251,11 @@ def uninstall(target: Path) -> list[str]:
             report.append(f"  removed  {rel}")
         else:
             report.append(f"  kept     {rel} (changed since install)")
+    # Installs before 0.6.1 recorded nothing: also remove whatever is still identical to a template.
+    for base in sorted(p for p in (FRAMEWORK_ROOT / "templates").glob("*") if p.is_dir()):
+        report += _remove_unchanged(target, base, {})
 
-    skills = sorted(p.name for p in (target / ".aidlc/skills").glob("*") if p.is_dir())
-    for skill in skills:
-        for rel in (f".claude/skills/{skill}", f".cursor/commands/{skill}.md"):
-            if _remove(target / rel):
-                touched.append(rel)
-                report.append(f"  removed  {rel}")
+    report += _remove_assistants(target, list(ASSISTANTS))
     for rel in ("docs/aidlc", ".aidlc"):
         if _remove(target / rel):
             touched.append(rel)
@@ -226,14 +284,6 @@ def uninstall(target: Path) -> list[str]:
             else:
                 claude.unlink()
                 report.append("  removed  CLAUDE.md")
-
-    for rel in MCP_CONFIGS:
-        done = _unregister_mcp(target / rel)
-        if done == "updated":
-            report.append(f"  updated  {rel} (aidlc MCP server removed)")
-        elif done == "removed":
-            touched.append(rel)
-            report.append(f"  removed  {rel}")
 
     _prune_empty_dirs(target, touched)
     print(f"aidlc removed from {target}")

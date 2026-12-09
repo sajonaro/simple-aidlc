@@ -34,7 +34,11 @@ case "$(pwd -P)/" in "$ROOT"/*) WORKDIR=$(pwd -P) ;; *) WORKDIR=$ROOT ;; esac
 # --- which host CLIs the image needs --------------------------------------------
 provider_arg() {
   while [ $# -gt 0 ]; do
-    case "$1" in --provider) echo "${2:-}"; return ;; --provider=*) echo "${1#--provider=}"; return ;; esac
+    case "$1" in
+      --provider) echo "${2:-}"; return ;;
+      --provider=*) echo "${1#--provider=}"; return ;;
+      --github|--gitlab|--azure) echo "${1#--}"; return ;;
+    esac
     shift
   done
 }
