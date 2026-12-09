@@ -95,4 +95,6 @@ Item types: `request`, `epic`, `story`, `task`, `bug`.
 | Items | Issues | Issues | Work items |
 | Stage | Project field `Stage` | Scoped label `stage::<Stage>` | Tag `stage:<Stage>` + mapped State |
 | Labels | Labels | Labels | Tags |
+| PO request form | Issue form | Issue template | New work item, tags `aidlc` + `stage:Inbox` |
+| PR linked to item by | `Closes #n` | `Closes #n` | Linked work item |
 | Host CLI in the image | `gh` | `glab` | `az` + azure-devops extension |
