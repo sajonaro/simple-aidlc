@@ -153,8 +153,9 @@ class Uninstall(unittest.TestCase):
         from tests.helpers import ROOT
         with tempfile.TemporaryDirectory() as tmp:
             quiet_install(Path(tmp), provider="github")
+            # The fresh copy runs, not the installed one: repos from before 0.6.1 have no uninstall.
             subprocess.run(["sh", "-s"], input=(ROOT / "uninstall.sh").read_text(), cwd=tmp,
-                           env={**os.environ, "AIDLC_NATIVE": "1"}, capture_output=True, text=True, check=True)
+                           env={**os.environ, "AIDLC_NATIVE": "1", "AIDLC_SOURCE": str(ROOT)}, capture_output=True, text=True, check=True)
             self.assertEqual(list(Path(tmp).iterdir()), [])
 
 
