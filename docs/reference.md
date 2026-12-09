@@ -3,6 +3,10 @@
 The details behind [setup.md](setup.md): installer options, what aidlc puts in
 your repo, how Docker is used, the CLI, and how each host stores the board.
 
+## How it fits together
+
+![The developer's AI agent follows the workflows, reads and writes knowledge/, and runs the aidlc CLI, which talks to GitHub, GitLab or Azure DevOps; the PO uses the host's web UI](img/aidlc-hosts.svg)
+
 ## Installer options
 
 ```bash
