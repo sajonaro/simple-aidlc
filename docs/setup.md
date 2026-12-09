@@ -21,6 +21,10 @@ under a minute (a few minutes for Azure DevOps).
    token that can read it.
 
    From a clone of aidlc instead: `bin/aidlc install ../my-product`.
+
+   **The easy way from here:** open the repo in your AI assistant and ask
+   "teach me aidlc" (`/aidlc-guide` in Claude Code). It checks what's done and
+   walks you through the steps below.
 2. **Log in to your host** through the container. If you already use `gh`,
    `glab` or `az` on this machine, that login is reused, so skip this step.
 
@@ -103,8 +107,10 @@ spaces are not supported yet.
 | Command | Does |
 |---|---|
 | `install <path> [--provider P] [--force]` | install or upgrade aidlc in a repo |
+| `guide [topic]` | how to use aidlc here: overview with this repo's state, or `process`, `setup`, `po`, `developer`, `workflows` |
 | `setup` · `doctor` | connect to the host · check login, config and access |
 | `board [--all]` · `list [--type] [--stage] [--label] [--mine]` | see the board |
+| `list --untracked` | open items on the host that aren't on the board yet (an existing backlog) |
 | `show <n> [--comments]` | one item |
 | `new --type T --title X` · `edit <n>` · `comment <n>` | create and change items |
 | `move <n> <stage>` · `add <n>... [--stage S]` | move items between stages |

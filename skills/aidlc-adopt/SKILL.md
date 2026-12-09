@@ -105,7 +105,8 @@ team reviews everything in one PR. Read `docs/aidlc/process.md` first.
 10. **Report:** areas created, items put on the board per stage, items
     proposed for closing, open questions, and the PR link. Remind the team
     that the knowledge PR needs a careful human review: every later task
-    relies on it.
+    relies on it. Then suggest each teammate asks their assistant "teach me
+    aidlc" (the `aidlc-guide` workflow) to learn their part.
 
 ## Rules
 

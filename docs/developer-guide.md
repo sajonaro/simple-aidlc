@@ -7,6 +7,10 @@ assistant or by hand. The rules behind it are in [process.md](process.md).
 
 ## Before you start (once)
 
+Fastest: ask your AI assistant **"teach me aidlc"** (`/aidlc-guide` in Claude
+Code). It reads this guide and the repo's state, and walks you through it.
+Without an assistant, `.aidlc/bin/aidlc guide` prints an overview. By hand:
+
 1. **Docker** is the only thing to install. aidlc runs in a container with its
    own Python and host CLI.
 2. **Log in to the host** from the repo root. If you already use `gh`, `glab`
@@ -110,12 +114,14 @@ stuck and what needs them. Post it wherever the PO reads it.
 
 | Command | Does |
 |---|---|
+| `aidlc guide [topic]` | how aidlc works here, and what's set up |
 | `aidlc board` | the board, "waiting for PO" first |
 | `aidlc list --mine` · `--stage Todo` · `--label needs-po` | filtered lists |
 | `aidlc show <n> --comments` | one item with its discussion |
 | `aidlc claim <n>` | take a Todo item |
 | `aidlc move <n> <stage>` | move an item |
 | `aidlc overlap <n>` | who else works in the same area |
+| `aidlc list --untracked` | open issues not on the board yet |
 | `aidlc pr create <n> --title "…"` | open the linked PR |
 | `aidlc exec <cmd>` | run `gh`, `glab`, `az` or `git` from the image |
 

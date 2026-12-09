@@ -21,14 +21,37 @@ PROTOCOL_VERSION = "2025-06-18"
 SKIP = {"install", "setup", "mcp"}
 # Options that make no sense over MCP: `--body-file -` would read the server's own stdin.
 SKIP_OPTIONS = {"body_file", "help", "version"}
-READ_ONLY = {"doctor", "show", "list", "board", "overlap", "ref", "pr_find", "pr_view", "pr_diff"}
+READ_ONLY = {"guide", "doctor", "show", "list", "board", "overlap", "ref", "pr_find", "pr_view", "pr_diff"}
 
 INSTRUCTIONS = (
     "aidlc moves work on the team's board (GitHub, GitLab or Azure DevOps) through the stages "
-    "Inbox, Shaping, Todo, In Progress, In Review, Done. Read docs/aidlc/process.md before shaping or "
-    "building. Start coding only on a Todo item claimed with aidlc_claim. Use these tools rather "
-    "than gh, glab or az. Text bodies are Markdown, given in the 'body' argument."
+    "Inbox, Shaping, Todo, In Progress, In Review, Done. When someone is new, asks how aidlc works or "
+    "what to do next, call aidlc_guide first (no topic gives an overview with this repo's state), then "
+    "follow the aidlc-guide workflow to teach them. Read docs/aidlc/process.md before shaping or "
+    "building. Start coding only on a Todo item claimed with aidlc_claim. Use these tools rather than "
+    "gh, glab or az. Text bodies are Markdown, given in the 'body' argument."
 )
+
+PROMPTS = [{
+    "name": "teach",
+    "description": "Teach me how to use aidlc in this repo, for my role, with a first hands-on step.",
+    "arguments": [{"name": "role", "required": False,
+                   "description": "po, developer, reviewer or setup (asked if left out)"}],
+}]
+
+
+def get_prompt(name: str, arguments: dict) -> dict:
+    if name != "teach":
+        raise KeyError(name)
+    role = (arguments or {}).get("role")
+    ask = f"My role: {role}." if role else "Ask me my role first (PO, developer, reviewer, or setting aidlc up)."
+    return {
+        "description": PROMPTS[0]["description"],
+        "messages": [{"role": "user", "content": {"type": "text", "text": (
+            "Teach me how to use aidlc in this repo. Call the aidlc_guide tool for the overview, then "
+            "follow the aidlc-guide workflow (.aidlc/skills/aidlc-guide/SKILL.md): short steps, grounded "
+            f"in the docs and this repo's real state, ending with one concrete thing for me to do. {ask}")}}],
+    }
 
 
 # --------------------------------------------------------------------------- #
@@ -156,7 +179,7 @@ def handle(message: dict, main, tool_list, index) -> dict | None:
     if method == "initialize":
         result = {
             "protocolVersion": params.get("protocolVersion") or PROTOCOL_VERSION,
-            "capabilities": {"tools": {"listChanged": False}},
+            "capabilities": {"tools": {"listChanged": False}, "prompts": {"listChanged": False}},
             "serverInfo": {"name": "aidlc", "version": VERSION},
             "instructions": INSTRUCTIONS,
         }
@@ -166,6 +189,14 @@ def handle(message: dict, main, tool_list, index) -> dict | None:
         result = {"tools": tool_list}
     elif method == "tools/call":
         result = call_tool(main, index, params.get("name", ""), params.get("arguments") or {})
+    elif method == "prompts/list":
+        result = {"prompts": PROMPTS}
+    elif method == "prompts/get":
+        try:
+            result = get_prompt(params.get("name", ""), params.get("arguments") or {})
+        except KeyError:
+            return {"jsonrpc": "2.0", "id": msg_id,
+                    "error": {"code": -32602, "message": f"unknown prompt: {params.get('name')}"}}
     else:
         return {"jsonrpc": "2.0", "id": msg_id, "error": {"code": -32601, "message": f"method not found: {method}"}}
     return {"jsonrpc": "2.0", "id": msg_id, "result": result}

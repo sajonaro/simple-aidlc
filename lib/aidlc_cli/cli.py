@@ -118,6 +118,12 @@ def cmd_doctor(args) -> int:
     return 0 if ok else 1
 
 
+def cmd_guide(args) -> int:
+    from .guide import text
+    sys.stdout.write(text(args.topic))
+    return 0
+
+
 def cmd_show(args) -> int:
     item = _provider().get(args.number, comments=args.comments)
     if args.json:
@@ -350,6 +356,12 @@ def build_parser() -> argparse.ArgumentParser:
 
     s = sub.add_parser("doctor", help="check login, config and host access")
     s.set_defaults(func=cmd_doctor)
+
+    s = sub.add_parser("guide", help="how to use aidlc here: an overview, or one topic. "
+                                     "Start here when someone is new or asks how aidlc works")
+    s.add_argument("topic", nargs="?", choices=["overview", "process", "setup", "po", "developer", "workflows"],
+                   help="default: overview (roles, workflows, this repo's state, next steps)")
+    s.set_defaults(func=cmd_guide)
 
     s = sub.add_parser("show", help="show an item")
     s.add_argument("number", type=int)

@@ -1,7 +1,9 @@
 ## AI-DLC: how work happens in this repo
 
 This repo follows the AI-DLC process in `docs/aidlc/process.md`. Read it before
-shaping or building anything. Guides for people are next to it. In short:
+shaping or building anything. Guides for people are next to it. When someone
+is new or asks how aidlc works, run `.aidlc/bin/aidlc guide` and follow the
+`aidlc-guide` workflow. In short:
 
 - **Backlog:** items on the board of this repo's host: GitHub, GitLab or Azure
   DevOps (see `.aidlc/config.json`). Always go through `.aidlc/bin/aidlc`,
@@ -30,6 +32,7 @@ and follow it.
 
 | When | Workflow |
 |---|---|
+| "Teach me aidlc", someone new, "what should I do next?" | `.aidlc/skills/aidlc-guide/SKILL.md` |
 | Existing project: first-time onboarding (run once) | `.aidlc/skills/aidlc-adopt/SKILL.md` |
 | New request, PRD, notes or file in `inbox/` | `.aidlc/skills/aidlc-intake/SKILL.md` |
 | Get a Shaping story into Todo, apply PO answers | `.aidlc/skills/aidlc-refine/SKILL.md` |

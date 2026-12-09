@@ -27,7 +27,8 @@ This process makes it one project:
 | **AI agent** | Drafts everything, never decides scope or merges | Wherever it is invoked |
 
 One person may hold several roles. AI drafts; a named human owns every
-decision.
+decision. New to the team? Ask your AI assistant "teach me aidlc": it walks
+you through your role in this repo.
 
 ## Where it runs
 

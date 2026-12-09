@@ -85,6 +85,11 @@ what's stuck and what needs you. "Needs you" always comes first.
 A 30-minute weekly meeting with the team is enough: walk through Shaping and
 Todo from top to bottom, answer open questions, and reorder Todo.
 
+## Questions about the process?
+
+Ask the team. If you use an AI assistant that can see the repository (Claude,
+for example), you can also ask it "teach me aidlc, I'm the Product Owner".
+
 ## What you don't need to do
 
 - Move cards forward. The team and their assistants do that.

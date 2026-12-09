@@ -107,3 +107,25 @@ class Register(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class Guide(unittest.TestCase):
+    def test_guide_is_a_read_only_tool(self):
+        tools, _ = tool_index()
+        guide = next(t for t in tools if t["name"] == "aidlc_guide")
+        self.assertEqual(guide["annotations"], {"readOnlyHint": True})
+        self.assertIn("developer", guide["inputSchema"]["properties"]["topic"]["enum"])
+
+    def test_teach_prompt(self):
+        replies = Protocol.converse(self,
+            {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {}},
+            {"jsonrpc": "2.0", "id": 2, "method": "prompts/list"},
+            {"jsonrpc": "2.0", "id": 3, "method": "prompts/get", "params": {"name": "teach", "arguments": {"role": "po"}}},
+            {"jsonrpc": "2.0", "id": 4, "method": "prompts/get", "params": {"name": "nope"}})
+        self.assertIn("prompts", replies[0]["result"]["capabilities"])
+        self.assertEqual([p["name"] for p in replies[1]["result"]["prompts"]], ["teach"])
+        text = replies[2]["result"]["messages"][0]["content"]["text"]
+        self.assertIn("aidlc_guide", text)
+        self.assertIn("My role: po", text)
+        self.assertEqual(replies[3]["error"]["code"], -32602)
+        self.assertIn("aidlc_guide", replies[0]["result"]["instructions"])

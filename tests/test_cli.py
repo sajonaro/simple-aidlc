@@ -127,3 +127,19 @@ class Setup(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class Guide(unittest.TestCase):
+    def test_overview_lists_workflows_topics_and_state(self):
+        code, out, _ = call("guide")
+        self.assertEqual(code, 0)
+        for expected in ("aidlc-guide", "aidlc-adopt", "Topic `po`", "`developer`", "This repo right now"):
+            self.assertIn(expected, out)
+
+    def test_topics_print_the_docs(self):
+        code, out, _ = call("guide", "po")
+        self.assertEqual(code, 0)
+        self.assertIn("# Product Owner guide", out)
+        code, out, _ = call("guide", "workflows")
+        self.assertIn("aidlc-build: from Todo to an open PR", out)
+        self.assertNotIn("description:", out)
