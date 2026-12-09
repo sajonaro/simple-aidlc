@@ -45,6 +45,7 @@ def _person(value) -> str:
 class AzureDevOps(Provider):
     name = "azure"
     cli = "az"
+    login_hint = ".aidlc/bin/aidlc exec az login --use-device-code"
 
     def __init__(self, cfg: dict):
         super().__init__(cfg)

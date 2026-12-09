@@ -13,18 +13,29 @@ Product Owner take full part without ever touching git.
 
 ![How work moves: the PO and the team hand work across six board stages, with Definition of Ready and Definition of Done as gates](docs/img/aidlc-flow.svg)
 
-## Documentation
+## Start here
 
-Everything for people is in [`docs/`](docs/). It's installed into each product
-repo as `docs/aidlc/`.
+**Your repo doesn't have aidlc yet?** One person does this, once per project.
+You need Docker. In the root of the repo:
 
-| Read | If you are… |
-|---|---|
-| [process.md](docs/process.md) | anyone: stages, roles, Definition of Ready and Done, team rules |
-| [setup.md](docs/setup.md) | adopting aidlc in a product repo (two steps) |
-| [po-guide.md](docs/po-guide.md) | the Product Owner: browser only, with a picture of the board |
-| [developer-guide.md](docs/developer-guide.md) | a developer or reviewer, with or without an AI assistant |
-| [reference.md](docs/reference.md) | looking up installer options, files, Docker, the CLI |
+```bash
+curl -fsSL https://raw.githubusercontent.com/sajonaro/simple-aidlc/main/install.sh | sh
+```
+
+Then open the repo in your AI assistant and say **"teach me aidlc"**. It
+connects the board and fills in `knowledge/` with you. By hand:
+[setup.md](docs/setup.md).
+
+**Your repo already has aidlc** (you joined a team)? There's nothing to
+install apart from Docker. Open the repo in your AI assistant and say
+**"teach me aidlc"**, or read your guide:
+
+- Product Owner: [po-guide.md](docs/po-guide.md), browser only
+- Developer or reviewer: [developer-guide.md](docs/developer-guide.md)
+
+The rules everyone shares are in [process.md](docs/process.md). Every option
+and command is in [reference.md](docs/reference.md). In a product repo, these
+docs are in `docs/aidlc/`.
 
 ## Workflows
 
@@ -42,19 +53,6 @@ other assistant.
 | `aidlc-build` | build a Todo item test-first and open the PR |
 | `aidlc-review` | review a PR against its acceptance criteria |
 | `aidlc-status` | the weekly plain-language status for the PO |
-
-## Quick start
-
-Needs Docker. In the root of your product repo:
-
-```bash
-curl -fsSL https://raw.githubusercontent.com/sajonaro/simple-aidlc/main/install.sh | sh
-```
-
-Then ask your AI assistant **"teach me aidlc"** (or run `/aidlc-guide` in
-Claude Code). It checks what's set up, walks you through the rest for your
-role, and gets you to a first real step. Doing it by hand:
-[setup.md](docs/setup.md). Run the same line again to upgrade.
 
 ## This repository
 

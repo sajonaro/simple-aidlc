@@ -1,4 +1,8 @@
-# Setup
+# Add aidlc to a project
+
+Done **once per project, by one person**. Joining a repo that already has
+aidlc? Skip this page: read [developer-guide.md](developer-guide.md) or
+[po-guide.md](po-guide.md).
 
 You need **Docker**. Nothing else.
 

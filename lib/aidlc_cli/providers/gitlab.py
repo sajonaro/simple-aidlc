@@ -33,6 +33,7 @@ def _split_labels(labels) -> tuple[set[str], str | None]:
 class GitLab(Provider):
     name = "gitlab"
     cli = "glab"
+    login_hint = ".aidlc/bin/aidlc exec glab auth login"
 
     def __init__(self, cfg: dict):
         super().__init__(cfg)

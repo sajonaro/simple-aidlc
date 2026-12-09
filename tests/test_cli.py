@@ -143,3 +143,16 @@ class Guide(unittest.TestCase):
         code, out, _ = call("guide", "workflows")
         self.assertIn("aidlc-build: from Todo to an open PR", out)
         self.assertNotIn("description:", out)
+
+
+class Doctor(CliCase):
+    def test_failed_login_prints_the_fix(self):
+        class NoLogin(FakeProvider):
+            name, cli, login_hint = "github", "gh", ".aidlc/bin/aidlc exec gh auth login"
+
+            def check(self):
+                raise core.AidlcError("not logged in")
+        self.use(NoLogin([]))
+        code, out, _ = call("doctor")
+        self.assertEqual(code, 1)
+        self.assertIn("fix   if you are not logged in yet: .aidlc/bin/aidlc exec gh auth login", out)

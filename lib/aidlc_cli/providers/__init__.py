@@ -10,6 +10,7 @@ class Provider:
 
     name = "base"
     cli = ""                         # the host CLI the adapter shells out to
+    login_hint = ""                  # the command that fixes a missing login, shown by `doctor`
 
     def __init__(self, cfg: dict):
         self.cfg = cfg

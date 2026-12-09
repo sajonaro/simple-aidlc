@@ -30,6 +30,7 @@ def _field(item: dict, name: str):
 class GitHub(Provider):
     name = "github"
     cli = "gh"
+    login_hint = ".aidlc/bin/aidlc exec gh auth login, then .aidlc/bin/aidlc exec gh auth refresh -s project"
 
     def __init__(self, cfg: dict):
         super().__init__(cfg)

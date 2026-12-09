@@ -14,7 +14,7 @@ from .core import STAGES, AidlcError, strip_frontmatter
 
 TOPICS = {
     "process": ("process.md", "stages, roles, Definition of Ready and Done, team rules"),
-    "setup": ("setup.md", "install aidlc and connect the board"),
+    "setup": ("setup.md", "add aidlc to a project: once, by one person"),
     "reference": ("reference.md", "installer options, what lands where, Docker, the CLI, how hosts store the board"),
     "po": ("po-guide.md", "the Product Owner's guide: browser only"),
     "developer": ("developer-guide.md", "shape, build and review work, with or without an assistant"),
@@ -69,8 +69,11 @@ def _state() -> list[str]:
     if not root:
         return ["- not inside a git repo"]
     lines = []
-    lines.append("- board connected (`.aidlc/config.json`)" if (root / ".aidlc/config.json").is_file()
-                 else "- board NOT connected yet: run `.aidlc/bin/aidlc setup` (see topic `setup`)")
+    if (root / ".aidlc/config.json").is_file():
+        lines.append("- board connected (`.aidlc/config.json`). Joining? Only check your own login: "
+                     "`.aidlc/bin/aidlc doctor` prints the fix if it is missing")
+    else:
+        lines.append("- board NOT connected yet: someone runs `.aidlc/bin/aidlc setup` once (topic `setup`)")
     arch = root / "knowledge/architecture.md"
     if arch.is_file():
         text = arch.read_text()
@@ -100,7 +103,8 @@ from `knowledge/README.md`). The PO works only in the browser.
 - **Developer:** shapes requests into stories, builds them on their own
   branch, opens a PR. Topic `developer`.
 - **Reviewer:** reviews PRs against the acceptance criteria. Topic `developer`.
-- **Whoever sets aidlc up:** topic `setup`.
+- **Whoever adds aidlc to the project (once):** topic `setup`. If the board
+  is already connected (see below), nobody else needs it.
 
 ## Workflows (an assistant follows these; in Claude Code they are /commands)
 {flows}

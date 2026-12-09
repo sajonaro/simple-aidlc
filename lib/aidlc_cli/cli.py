@@ -115,6 +115,8 @@ def cmd_doctor(args) -> int:
         except AidlcError as exc:
             ok = False
             print(f"  FAIL  {provider.name} via `{provider.cli}`: {exc}")
+            if provider.login_hint:
+                print(f"  fix   if you are not logged in yet: {provider.login_hint}")
     return 0 if ok else 1
 
 

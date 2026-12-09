@@ -3,6 +3,10 @@
 New here? Ask your AI assistant **"teach me aidlc"**. It walks you through
 this page for your repo.
 
+**Before your first task:** have Docker running. That's all. The first command
+prepares itself, and if your login to GitHub, GitLab or Azure DevOps is
+missing, `.aidlc/bin/aidlc doctor` prints the one command that fixes it.
+
 ## Your day, with an assistant
 
 In Claude Code these are slash commands. In other assistants, say "follow

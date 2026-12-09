@@ -14,8 +14,12 @@ understanding, and get the person doing one real thing.
    tool, if you have it): the overview, the workflows and this repo's current
    state. Do not teach from memory; aidlc may differ from what you expect.
 
-2. **Ask their role**, unless they said it: Product Owner, developer,
-   reviewer, or setting aidlc up. Also ask if they have used aidlc before.
+2. **Work out their situation, then their role.** If the overview says the
+   board is connected, aidlc is already set up: they joined a team, and setup
+   is not their business. Only check their own login with
+   `.aidlc/bin/aidlc doctor`. If the board is not connected, they are the one
+   adding aidlc: teach setup first. Then ask their role, unless they said it:
+   Product Owner, developer or reviewer, and whether they used aidlc before.
 
 3. **Load their topic:** `aidlc guide po`, `developer` or `setup`
    (`process` for the rules behind everything). Read it yourself; do not paste
@@ -39,7 +43,7 @@ understanding, and get the person doing one real thing.
    - `knowledge/` still empty in a repo with real code: suggest the
      `aidlc-adopt` workflow, and explain it changes nothing on the board until
      they confirm;
-   - `doctor` fails: help them fix the login.
+   - `doctor` fails: run the command on its `fix` line with them.
 
 6. **One real step, together.** Developer: `.aidlc/bin/aidlc board`, pick the
    top Todo item, and offer to run `aidlc-plan` on it. PO: open the board in
