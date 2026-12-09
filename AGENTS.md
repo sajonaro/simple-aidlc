@@ -1,24 +1,38 @@
-# AGENTS.md: working on the aidlc repo
+# Working on aidlc
 
-Instructions for AI assistants changing **aidlc itself**. (Product repos get
-their own aidlc block in their AGENTS.md, from `templates/AGENTS.block.md`.)
+For anyone, person or AI assistant, changing **aidlc itself**. Product repos
+get their own instructions from `templates/AGENTS.block.md`.
 
-## Layout
+## Map
 
-| Path | What | Rules |
-|---|---|---|
-| `docs/` | everything for people: `process.md`, `setup.md`, `reference.md`, `po-guide.md`, `developer-guide.md`, `img/` | Installed as `docs/aidlc/` in product repos: links stay relative inside `docs/`, never to the README or code. `aidlc guide <topic>` prints these files: a new guide needs an entry in `guide.TOPICS` |
-| `docs/process.md` | the process | Skills, templates and the CLI must agree with it; change them together |
-| `docs/img/` | diagrams (SVG) | Drawn with the dd diagram skill, mauve style. No ASCII diagrams; update the SVG when the process changes |
-| `skills/<name>/SKILL.md` | the workflows | Assistant-neutral. Refer to installed paths (`.aidlc/bin/aidlc`, `docs/aidlc/process.md`, `knowledge/`). Never call `gh`, `glab` or `az`; call `.aidlc/bin/aidlc` |
-| `lib/aidlc_cli/` | CLI, host adapters (`providers/`), MCP server (`mcp.py`), `aidlc guide` (`guide.py`) | Deterministic mechanics only; judgement belongs in a skill. Standard library only. A new host need = a CLI command + an adapter method on all three providers |
-| `install.sh` | one-line installer for `curl … \| sh` | All work inside `main()`, called last (a cut-off download runs nothing); Docker gets `</dev/null` (stdin is the script) |
-| `bin/aidlc`, `docker/Dockerfile` | POSIX `sh` launcher and toolbox image | Users need only Docker. Code is mounted, not baked in. `AIDLC_NATIVE=1` uses local Python |
-| `templates/` | copied into product repos: `common/` always, plus `github/`, `gitlab/` or `azure/` | `AGENTS.block.md` is merged into the product's AGENTS.md |
-| `tests/` | unit tests, offline | Keep every shell call behind `core.run()` so tests can stub it |
+- `docs/`: everything for people (installed as `docs/aidlc/`)
+- `skills/<name>/SKILL.md`: the workflows assistants follow
+- `lib/aidlc_cli/`: the CLI, host adapters (`providers/`), MCP server
+  (`mcp.py`), `aidlc guide` (`guide.py`)
+- `bin/aidlc`, `docker/`, `install.sh`: launcher, toolbox image, installer
+- `templates/`: copied into product repos (`common/`, plus one host folder)
+- `tests/`: offline unit tests
 
-## Tests
+## Rules
+
+1. **`docs/process.md` is the source of truth.** Skills, templates and the CLI
+   must agree with it; change them together.
+2. **Mechanics in code, judgement in skills.** `lib/` is deterministic and
+   standard-library only. Skills call `.aidlc/bin/aidlc`, never `gh`, `glab` or
+   `az`. A new host need is a CLI command plus a method on all three providers.
+3. **Skills use installed paths:** `.aidlc/bin/aidlc`, `docs/aidlc/process.md`,
+   `knowledge/`. Nothing assistant-specific.
+4. **Docs links stay inside `docs/`** (they must work from `docs/aidlc/`). A new
+   guide also needs an entry in `guide.TOPICS`.
+5. **Diagrams are SVGs** in `docs/img/`, drawn with the dd skill (mauve). No
+   ASCII diagrams.
+6. **Users need only Docker.** The code is mounted into the image, not baked
+   in. In `install.sh`, everything runs inside `main()` (called last) and
+   Docker reads `/dev/null`, because stdin is the script.
+7. **Every shell call goes through `core.run()`**, so tests can stub it.
+
+## Test
 
 ```bash
-bin/aidlc exec python3 -m unittest discover -s tests -t .   # or without the prefix, with local Python
+bin/aidlc exec python3 -m unittest discover -s tests -t .   # or plain python3, with local Python
 ```
