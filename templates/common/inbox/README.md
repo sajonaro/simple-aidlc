@@ -1,9 +1,8 @@
 # Inbox
 
-Drop incoming material here: PRDs, meeting notes, customer emails, screenshots.
-Use your git host's web page (GitHub and GitLab: **Upload file**; Azure Repos:
-**Upload file(s)**) and commit to the default branch, or attach the files to a
-Request item instead.
+Drop documents here for the team: PRDs, meeting notes, customer emails,
+screenshots. In the repository's web page, open this folder and use **Upload
+file**. (Attaching them to a Request item works too.)
 
-Someone runs the `aidlc-intake` skill on new files; processed files move to
-`inbox/processed/` and the stories they produced link back to them.
+The team turns each file into stories with the `aidlc-intake` workflow, then
+moves it to `inbox/processed/`.

@@ -1,26 +1,20 @@
-# Knowledge base: index
+# Knowledge base
 
-The product's single source of truth, kept in the same PR as the code that
-changes it. **Agents read this index first, then only the sections a task
-needs**, never the whole folder.
+The product's memory. **Read this index, then only the sections a task needs.**
+Update it in the same PR as the code that changes it.
 
 | File | Read it when | Holds |
 |---|---|---|
-| `product.md` | writing or judging a story | vision, users (actors), goals, what we deliberately don't do |
-| `glossary.md` | naming anything (stories, code, UI) | every domain term, one meaning each |
-| `domain.md` | a story touches business behaviour | entities and states, business rules `BR-n` with their source |
-| `architecture.md` | planning or building | components, the **Areas** table (label → folders), conventions, quality targets |
-| `decisions/` | something looks odd, or you're about to choose | one short ADR per decision; titles say what was decided |
+| `product.md` | writing or judging a story | vision, users, goals, what we won't do |
+| `glossary.md` | naming anything | each domain term, one meaning |
+| `domain.md` | touching business behaviour | entities and states, business rules `BR-n` |
+| `architecture.md` | planning or building | areas (label → folders), conventions, components |
+| `decisions/` | something looks odd, or you're choosing | one short ADR per decision |
 
-## Rules that keep it useful
+## Rules
 
-- **One home per fact.** Link to it (`knowledge/domain.md#business-rules`,
-  `BR-3`), don't copy it. If two places disagree, fix one in the same PR.
-- **Short files.** Aim for under ~200 lines each. When a file grows past that,
-  split it by topic and add a line to this index.
-- **Stable headings.** Stories and plans link to sections by heading, so
-  rename a heading only together with the links to it.
-- **Evidence.** Rules and conventions cite where they come from: a code path,
-  an issue, a document. Unconfirmed claims are marked `(unverified)`.
-- **Learned, dated.** Lessons from tasks and corrections are one or two lines,
-  in the section where the next person looks, with `(learned YYYY-MM-DD, #n)`.
+- **One home per fact:** link to it (`domain.md#business-rules`, `BR-3`), don't copy it.
+- **Short:** under ~200 lines a file; split by topic and add it here.
+- **Stable headings:** stories link to them; rename together with the links.
+- **Evidence:** cite a code path, issue or document; mark guesses `(unverified)`.
+- **Lessons:** a line or two where the next person looks, `(learned YYYY-MM-DD, #n)`.
