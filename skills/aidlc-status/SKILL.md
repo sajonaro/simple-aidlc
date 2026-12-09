@@ -5,26 +5,25 @@ description: Write a plain-language status report of the board for the PO and th
 
 # aidlc-status: where are we?
 
-The reader is the PO: smart, busy, not technical. No branch names, no jargon.
+`aidlc` means `.aidlc/bin/aidlc` (or the `aidlc_*` tools).
+**Reader:** the PO, smart, busy and not technical. No branch names, no jargon.
+**Period:** the last 7 days unless told otherwise.
 
 ## Steps
 
-1. `.aidlc/bin/aidlc board --all --json` for the board, and
-   `git log --since="<date>" --merges --oneline origin/main` (or the default
-   branch) for what landed in the period (default: last 7 days). Compare with
-   the previous status report if there is one.
-2. Group by epic where you can (epic checklists say which story belongs where).
-   **Knowledge check (for the team, not the PO):** read the `Surveyed:` line
-   at the top of `knowledge/architecture.md`. If it is there, run
-   `git diff --stat <sha>..HEAD` and compare with the **Areas** table: list
-   areas whose folders changed a lot since (many files, or new folders that
-   belong to no area). Those parts of `knowledge/` may be out of date.
-3. Write:
+1. **Gather:** `aidlc board --all --json`, and
+   `git log --since=<date> --merges --oneline origin/<default branch>` for what
+   landed. Compare with the previous report if there is one. Group by epic
+   (epic checklists list their stories).
+2. **Knowledge check, for the team:** if `knowledge/architecture.md` starts
+   with a `Surveyed: <sha>` line, run `git diff --stat <sha>..HEAD` and note
+   areas whose folders changed a lot, and new folders in no area.
+3. **Write:**
 
    ```markdown
    # Status · <date>
 
-   **In one line:** <the single most important thing>.
+   **In one line:** <the most important thing>.
 
    ## Needs you (PO)
    - #12 Refund limits: should partial refunds be allowed? (asked 3 days ago)
@@ -33,26 +32,23 @@ The reader is the PO: smart, busy, not technical. No branch names, no jargon.
    - <Epic>: <what users can now do> (#n, #n)
 
    ## In progress
-   - <what, who, expected next step>
+   - <what, who, next step>
 
    ## Stuck
-   - #n <what> is blocked by <why>; suggested way out: ...
+   - #n <what> is blocked by <why>; way out: …
 
    ## Coming next (top of Todo)
-   1. ...
+   1. …
 
    ## For the team: knowledge check
    - area:billing: 34 files changed since the survey; re-check `architecture.md#areas`
-   - `src/reports/` belongs to no area yet
    ```
-   Leave the knowledge check out when there is nothing to report.
-4. Print it. Post it only if asked: as a comment on a "Status" item
-   (`.aidlc/bin/aidlc comment <n> --body-file <tmp>`), or save it where the
-   user says.
+   Drop the knowledge check when there's nothing in it.
+4. **Print it.** Post it only if asked (`aidlc comment <n> --body-file <tmp>` on
+   a Status item, or where the user says).
 
 ## Rules
 
-- Lead with what the PO must do, then outcomes, then the rest.
-- Describe outcomes in user terms ("customers can download invoices"), not
-  tasks ("added PDF endpoint").
-- Say plainly when something is late or stuck, and why.
+- What the PO must do first, then outcomes, then the rest.
+- Outcomes in user terms ("customers can download invoices"), not tasks.
+- Say plainly what's late or stuck, and why.

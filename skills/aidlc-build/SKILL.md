@@ -5,60 +5,46 @@ description: Claim a Todo story, task or bug, implement it test-first on its own
 
 # aidlc-build: from Todo to an open PR
 
-## Input
-
-An item number. If none is given, run `.aidlc/bin/aidlc board` and suggest
-the top unassigned item in **Todo** (the PO orders Todo by priority).
+`aidlc` means `.aidlc/bin/aidlc` (or the `aidlc_*` tools).
+**Input:** an item number. None given: run `aidlc board` and suggest the top
+unassigned item in Todo.
 
 ## Steps
 
-1. **Claim.** `.aidlc/bin/aidlc claim <n>`. It refuses if the item is not
-   in Todo, is someone else's, or is blocked; do not use `--force` unless the
-   user tells you to. It creates the branch `<n>-<slug>`. If it prints an area
-   warning, show it to the user and suggest they talk to that person.
-2. **Load the minimal context.** `.aidlc/bin/aidlc show <n> --comments`, then
-   exactly what the plan's **Context** list names: those files, those
-   `knowledge/` sections, those items. Not whole folders, not all of
-   `knowledge/`. With no plan, take the story's `area:*` row in
-   `knowledge/architecture.md` as the starting point; for a non-trivial story,
-   run the `aidlc-plan` steps first. Read more only when the work demands it,
-   and keep a note of what you added and why.
-3. **Take a baseline, then build test-first, one AC at a time.** Run the
-   test suite once before changing anything and note what already fails, so
-   you never blame or hide a failure that was there before. Write the failing test named after
-   the AC (`test_ac1_...` or `it("AC1: ...")`), make it pass, refactor. Commit
-   small, with messages like `#<n> AC1: <what>`.
-4. **Stay in scope.** Touch only what the story needs. If you discover the
-   story is wrong, missing something, or bigger than thought: stop,
-   `aidlc comment` on the item, add `needs-po` if it is a product question
-   (`aidlc edit <n> --add-label needs-po`), and tell the user.
-   Do not expand scope on your own.
-5. **Keep knowledge true.** If behaviour, a business rule, a term or an
-   architectural choice changed, update `knowledge/` in the same branch
-   (ADR in `knowledge/decisions/` for decisions).
-6. **Leave the next task cheaper.** Before the PR, ask: what did I have to
-   work out that was not written down? A hidden convention, a trap, a rule
-   the code enforces, a file that was missing from the Context list. Write
-   each one, in a line or two with a path, where the next person looks first:
-   the area's row or **Conventions** in `knowledge/architecture.md`, a rule in
-   `knowledge/domain.md`, a term in `knowledge/glossary.md`. Only something
-   every task needs goes into the project section of `AGENTS.md`. If nothing
-   was missing, write nothing.
-   **When the user corrected you** during the task ("no, we always…"), ask
-   once: "Keep this for next time?" If yes, record it the same way, in the
-   narrowest place that covers it, ending with `(learned <date>, #<n>)`.
-7. **Verify.** Run the full test suite and linters. Check each AC one last
-   time against the running behaviour where possible.
-8. **Open the PR.** `git push -u origin HEAD`, then
-   `.aidlc/bin/aidlc pr create <n> --title "<story title>" --body-file <tmp>`.
-   Fill the body from the repo's PR template (`.github/`, `.gitlab/` or
-   `.azuredevops/`) with the AC → test table and a **Knowledge** line listing
-   what you added in step 5 and 6 (or "none"). The CLI adds the link to the
-   item for this host and moves the item to In Review.
+1. **Claim:** `aidlc claim <n>`. It refuses items not in Todo, someone else's,
+   or blocked; use `--force` only if the user says so. It creates branch
+   `<n>-<slug>`. Show any area warning and suggest talking to that person.
+2. **Load only what the plan's Context list names:** `aidlc show <n> --comments`,
+   then exactly those files, `knowledge/` sections and items. No plan: start
+   from the story's `area:*` row in `knowledge/architecture.md`, and for a
+   non-trivial story run `aidlc-plan` first. Read more only when the work needs
+   it, and note what you added.
+3. **Baseline:** run the test suite before changing anything and note what
+   already fails.
+4. **Build test-first, one AC at a time:** a failing test named after the AC
+   (`test_ac1_…`, `it("AC1: …")`), make it pass, refactor. Small commits:
+   `#<n> AC1: <what>`.
+5. **Stay in scope.** If the story is wrong, incomplete or bigger than thought:
+   stop, `aidlc comment <n>`, add `needs-po` for product questions, tell the
+   user.
+6. **Keep `knowledge/` true** in the same branch when behaviour, a rule, a term
+   or a design choice changed (an ADR in `knowledge/decisions/` for decisions).
+7. **Record what you had to work out** that wasn't written down (a convention,
+   a trap, a rule, a file missing from the Context list): a line or two with a
+   path, where the next person looks (the area row or Conventions in
+   `architecture.md`, `domain.md`, `glossary.md`; `AGENTS.md` only if every task
+   needs it). If the user corrected you, ask "keep this for next time?" and, if
+   yes, record it too, ending `(learned <date>, #<n>)`. Nothing missing:
+   write nothing.
+8. **Verify:** full test suite and linters; check each AC against the running
+   behaviour where you can.
+9. **Open the PR:** `git push -u origin HEAD`, then
+   `aidlc pr create <n> --title "<story title>" --body-file <tmp>`. Fill the
+   repo's PR template: the AC → test table and a **Knowledge** line (what steps
+   6–7 added, or "none"). The item moves to In Review.
 
 ## Rules
 
-- No item, no work. No claim, no branch.
-- Never push to `main`, never merge your own PR, never edit someone else's
-  claimed branch.
-- A red test suite is never "done, except for...".
+- No claim, no branch. Never push to `main`, merge your own PR, or touch
+  someone else's branch.
+- A red test suite is never "done, except for…".

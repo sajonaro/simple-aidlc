@@ -5,44 +5,34 @@ description: Take a story in Shaping, check it against the Definition of Ready, 
 
 # aidlc-refine: get a story into Todo
 
-Read `docs/aidlc/process.md` (Definition of Ready) first if you have not in this
-session.
-
-## Input
-
-A story, task or bug number. If none is given, run `.aidlc/bin/aidlc board`
-and offer the Shaping items without `needs-po`, plus items whose `needs-po`
-label was removed since the last refine.
+`aidlc` means `.aidlc/bin/aidlc` (or the `aidlc_*` tools).
+**Input:** a story, task or bug. None given: run `aidlc board` and offer
+Shaping items without `needs-po`, and those whose `needs-po` was just removed.
+The Definition of Ready is in `docs/aidlc/process.md`.
 
 ## Steps
 
-1. `.aidlc/bin/aidlc show <n> --comments`. Read the linked epic and the
-   `knowledge/` sections it cites.
-2. **Apply answers.** For each answered question in the comments: rewrite the
-   affected ACs, tick the question, and record any new rule or term in
-   `knowledge/`. If an answer changes scope noticeably, say so to the user.
-3. **Check every Definition of Ready item.** For each one that fails, fix it
-   when you can do so without inventing scope (wording, AC format, glossary
-   terms, missing area label). Otherwise it becomes a new question with a
-   proposed default, and the label `needs-po` goes back on.
-4. **Size.** If it is bigger than 1–3 days, propose a split by user outcome.
-   After the user agrees, create the new stories with `aidlc new` (same
-   template, same epic), update the epic checklist, and shrink this one.
-5. **Look for collisions.** `.aidlc/bin/aidlc list --label area:<x>` for
-   each area: duplicates, conflicts or ordering dependencies get linked
-   ("Depends on #n").
-6. **Decide.**
-   - All Definition of Ready items pass: remove `ai-draft` if a human has read
-     it (`aidlc edit <n> --remove-label ai-draft`), then run
-     `.aidlc/bin/aidlc move <n> Todo`.
-   - Otherwise it stays in Shaping. Tell the user exactly what is missing and
-     who must answer.
-7. Write the result into the item itself with
-   `.aidlc/bin/aidlc edit <n> --body-file <tmp>`; never leave the answer only
-   in a comment. Labels: `--add-label` / `--remove-label` (e.g. `needs-po`).
+1. **Read:** `aidlc show <n> --comments`, the epic, the cited `knowledge/`
+   sections.
+2. **Apply answers:** for each answered question, rewrite the affected ACs,
+   tick the question, record new rules or terms in `knowledge/`. Tell the user
+   if an answer changes the scope noticeably.
+3. **Check every Definition of Ready item.** Fix what you can without
+   inventing scope (wording, AC format, glossary terms, area label). Anything
+   else becomes a question with a proposed default, and `needs-po` goes back on.
+4. **Size:** bigger than 1–3 days? Propose a split by user outcome. Once the
+   user agrees, create the new stories (`aidlc new`, same template and epic),
+   update the epic's checklist, shrink this one.
+5. **Collisions:** `aidlc list --label area:<x>` for each area; link
+   duplicates, conflicts and dependencies ("Depends on #n").
+6. **Write the result into the item** (`aidlc edit <n> --body-file <tmp>`),
+   never only in a comment.
+7. **Decide:** all items pass → remove `ai-draft` if a person has read it, then
+   `aidlc move <n> Todo`. Otherwise it stays in Shaping; tell the user what's
+   missing and who must answer.
 
 ## Rules
 
-- Do not move anything to Todo that still has an unchecked question.
-- Keep the PO's words for the business intent; fix only structure and clarity.
-- A story nobody can test is not ready for Todo, however clear it sounds.
+- Nothing moves to Todo with an open question.
+- Keep the PO's words for the business intent; fix structure and clarity only.
+- A story nobody can test is not ready, however clear it sounds.
