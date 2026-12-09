@@ -14,7 +14,8 @@ from .core import STAGES, AidlcError, strip_frontmatter
 
 TOPICS = {
     "process": ("process.md", "stages, roles, Definition of Ready and Done, team rules"),
-    "setup": ("setup.md", "installing, logging in, what lands where, Docker, CLI reference"),
+    "setup": ("setup.md", "install aidlc and connect the board"),
+    "reference": ("reference.md", "installer options, what lands where, Docker, the CLI, how hosts store the board"),
     "po": ("po-guide.md", "the Product Owner's guide: browser only"),
     "developer": ("developer-guide.md", "shape, build and review work, with or without an assistant"),
 }

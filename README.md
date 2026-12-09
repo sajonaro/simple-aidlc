@@ -21,9 +21,10 @@ repo as `docs/aidlc/`.
 | Read | If you are… |
 |---|---|
 | [process.md](docs/process.md) | anyone: stages, roles, Definition of Ready and Done, team rules |
-| [setup.md](docs/setup.md) | adopting aidlc in a product repo (plus CLI and Docker reference) |
+| [setup.md](docs/setup.md) | adopting aidlc in a product repo (two steps) |
 | [po-guide.md](docs/po-guide.md) | the Product Owner: browser only, with a picture of the board |
 | [developer-guide.md](docs/developer-guide.md) | a developer or reviewer, with or without an AI assistant |
+| [reference.md](docs/reference.md) | looking up installer options, files, Docker, the CLI |
 
 ## Workflows
 
@@ -52,8 +53,8 @@ curl -fsSL https://raw.githubusercontent.com/sajonaro/simple-aidlc/main/install.
 
 Then ask your AI assistant **"teach me aidlc"** (or run `/aidlc-guide` in
 Claude Code). It checks what's set up, walks you through the rest for your
-role, and gets you to a first real step. The written version is
-[setup.md](docs/setup.md), steps 2–8. Run the same line again to upgrade.
+role, and gets you to a first real step. Doing it by hand:
+[setup.md](docs/setup.md). Run the same line again to upgrade.
 
 ## This repository
 

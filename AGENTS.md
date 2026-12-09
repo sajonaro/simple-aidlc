@@ -7,7 +7,7 @@ their own aidlc block in their AGENTS.md, from `templates/AGENTS.block.md`.)
 
 | Path | What | Rules |
 |---|---|---|
-| `docs/` | everything for people: `process.md`, `setup.md`, `po-guide.md`, `developer-guide.md`, `img/` | Installed as `docs/aidlc/` in product repos: links stay relative inside `docs/`, never to the README or code. `aidlc guide <topic>` prints these files: a new guide needs an entry in `guide.TOPICS` |
+| `docs/` | everything for people: `process.md`, `setup.md`, `reference.md`, `po-guide.md`, `developer-guide.md`, `img/` | Installed as `docs/aidlc/` in product repos: links stay relative inside `docs/`, never to the README or code. `aidlc guide <topic>` prints these files: a new guide needs an entry in `guide.TOPICS` |
 | `docs/process.md` | the process | Skills, templates and the CLI must agree with it; change them together |
 | `docs/img/` | diagrams (SVG) | Drawn with the dd diagram skill, mauve style. No ASCII diagrams; update the SVG when the process changes |
 | `skills/<name>/SKILL.md` | the workflows | Assistant-neutral. Refer to installed paths (`.aidlc/bin/aidlc`, `docs/aidlc/process.md`, `knowledge/`). Never call `gh`, `glab` or `az`; call `.aidlc/bin/aidlc` |

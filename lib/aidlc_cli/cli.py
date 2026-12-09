@@ -359,7 +359,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     s = sub.add_parser("guide", help="how to use aidlc here: an overview, or one topic. "
                                      "Start here when someone is new or asks how aidlc works")
-    s.add_argument("topic", nargs="?", choices=["overview", "process", "setup", "po", "developer", "workflows"],
+    s.add_argument("topic", nargs="?", choices=["overview", "process", "setup", "reference", "po", "developer", "workflows"],
                    help="default: overview (roles, workflows, this repo's state, next steps)")
     s.set_defaults(func=cmd_guide)
 

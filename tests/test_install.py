@@ -7,7 +7,7 @@ from pathlib import Path
 from tests.helpers import core
 from aidlc_cli.install import install
 
-COMMON = ["docs/aidlc/process.md", "docs/aidlc/setup.md", "docs/aidlc/po-guide.md",
+COMMON = ["docs/aidlc/process.md", "docs/aidlc/setup.md", "docs/aidlc/reference.md", "docs/aidlc/po-guide.md",
           "docs/aidlc/developer-guide.md", "docs/aidlc/img/po-gitlab-board.svg", ".aidlc/bin/aidlc", ".aidlc/docker/Dockerfile", ".aidlc/lib/aidlc_cli/cli.py",
           ".aidlc/lib/aidlc_cli/providers/azure.py", ".aidlc/VERSION",
           ".aidlc/skills/aidlc-intake/SKILL.md", ".claude/skills/aidlc-build/SKILL.md",
