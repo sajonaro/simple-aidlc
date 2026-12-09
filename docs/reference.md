@@ -32,7 +32,7 @@ Types: `request`, `epic`, `story`, `task`, `bug`. Guide topics: `process`,
 | `install.sh` argument `path` | install into another folder (default: current) |
 | `--provider github\|gitlab\|azure` | override the host detected from `origin` |
 | `--force` | on install, also overwrite your team's files |
-| `AIDLC_REF=v0.5.0` | install a given tag or branch (default: `main`) |
+| `AIDLC_REF=v0.6.0` | install a given tag or branch (default: `main`) |
 | `GH_TOKEN` · `GITLAB_TOKEN` · `AZURE_DEVOPS_EXT_PAT` | log in with a token instead of `auth login` (`GH_TOKEN` is also needed to install while aidlc's repo is private) |
 | `AIDLC_HOSTS="github gitlab"` | put several host CLIs in the image |
 | `AIDLC_NATIVE=1` | skip Docker, use local Python 3.9+ |

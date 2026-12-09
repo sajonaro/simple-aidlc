@@ -1,3 +1,3 @@
 """aidlc: the deterministic mechanics of the AI-DLC, for GitHub, GitLab and Azure DevOps."""
 
-VERSION = "0.5.0"
+VERSION = "0.6.0"
