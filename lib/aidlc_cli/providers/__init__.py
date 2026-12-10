@@ -47,6 +47,10 @@ class Provider:
         """Raise AidlcError if the host is not reachable with current login."""
         raise NotImplementedError
 
+    def check_login(self) -> None:
+        """Raise AidlcError if the host CLI is not logged in. Needs no board, so setup runs it first."""
+        self.check()
+
 
 def get_provider(cfg: dict) -> Provider:
     name = cfg.get("provider")

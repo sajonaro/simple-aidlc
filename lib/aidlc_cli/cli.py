@@ -115,6 +115,12 @@ def cmd_setup(args) -> int:
         raise AidlcError(f"missing {', '.join(missing)}: pass --{' --'.join(missing)}")
 
     provider = get_provider(cfg)
+    try:
+        provider.check_login()
+    except AidlcError as exc:
+        reason = " ".join(str(exc).split())
+        raise AidlcError(f"not logged in to {provider.name}, nothing was changed ({reason}).\n"
+                         f"  fix: {provider.login_hint}, then run setup again") from exc
     manual = provider.setup(args)
     cfg = provider.cfg
     print(f"config: wrote {core.save_config(cfg).relative_to(root)} (this clone only: each developer runs setup once)")

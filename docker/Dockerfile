@@ -1,6 +1,6 @@
 # aidlc toolbox: Python, git and the host CLIs. aidlc's own code is not baked in:
 # bin/aidlc mounts it at run time, so the image only changes when this file does.
-FROM alpine:3.20
+FROM alpine:3.24
 
 # Which host CLIs to include: any of "github gitlab azure". bin/aidlc passes only
 # the one the project uses, so the Azure CLI (large) is skipped unless needed.

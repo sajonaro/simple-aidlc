@@ -30,6 +30,17 @@ def _split_labels(labels) -> tuple[set[str], str | None]:
     return plain, stage
 
 
+ERROR_KEYS = {"message", "error", "error_description"}
+
+
+def _checked(endpoint: str, reply):
+    """Raise on a GitLab error body. Some glab versions exit 0 on 4xx (e.g. 401 when not logged in)."""
+    if isinstance(reply, dict) and reply and set(reply) <= ERROR_KEYS:
+        detail = reply.get("message") or reply.get("error_description") or reply.get("error")
+        raise AidlcError(f"GitLab {endpoint}: {detail}")
+    return reply
+
+
 class GitLab(Provider):
     name = "gitlab"
     cli = "glab"
@@ -48,13 +59,15 @@ class GitLab(Provider):
             if value is None:
                 continue
             cmd += ["-f", f"{key}={value}"]
-        return core.run_json(cmd)
+        return _checked(endpoint, core.run_json(cmd))
 
     def _pages(self, endpoint: str, limit: int = 2000) -> list[dict]:
         rows, page = [], 1
         sep = "&" if "?" in endpoint else "?"
         while len(rows) < limit:
             batch = self.api(f"{endpoint}{sep}per_page=100&page={page}") or []
+            if not isinstance(batch, list):
+                raise AidlcError(f"GitLab {endpoint}: expected a list, got {json.dumps(batch)[:200]}")
             rows += batch
             if len(batch) < 100:
                 break
@@ -74,8 +87,11 @@ class GitLab(Provider):
         return f"Closes #{number}"
 
     def check(self) -> None:
-        self._user()
+        self.check_login()
         self.api(self.base)
+
+    def check_login(self) -> None:
+        self._user()
 
     # backlog -------------------------------------------------------------- #
     def _item(self, d: dict) -> Item:

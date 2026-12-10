@@ -54,8 +54,11 @@ class GitHub(Provider):
         return f"Closes #{number}"
 
     def check(self) -> None:
-        self.gh("auth", "status")
+        self.check_login()
         self._board_meta()
+
+    def check_login(self) -> None:
+        self.gh("auth", "status")
 
     # board ---------------------------------------------------------------- #
     def _board_meta(self):

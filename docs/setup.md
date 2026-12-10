@@ -79,6 +79,7 @@ reuses that and you can skip the login line.
    aidlc exec glab auth login               # log in to GitLab (once)
    aidlc setup                              # create the board and labels (or find them)
    ```
+   Logging in with a token? It needs the `api` scope.
    </details>
 
    <details><summary><b>Azure DevOps</b></summary>

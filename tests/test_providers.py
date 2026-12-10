@@ -106,6 +106,55 @@ class GitLabAdapter(unittest.TestCase):
         self.assertTrue(shell.calls[0][2].startswith("projects/grp%2Fapp/merge_requests?state=all"))
 
 
+class GitLabErrors(unittest.TestCase):
+    """Some glab versions print a 4xx error body and still exit 0: it must not pass as data."""
+
+    UNAUTHORIZED = {"message": "401 Unauthorized"}
+
+    def test_error_body_raises(self):
+        patch_run(self, FakeShell().on(["glab", "api", "user"], self.UNAUTHORIZED))
+        with self.assertRaisesRegex(core.AidlcError, "401 Unauthorized"):
+            get_provider(GL_CFG).me()
+
+    def test_pages_rejects_a_non_list(self):
+        patch_run(self, FakeShell().on(["glab", "api"], {"id": 1, "oops": True}))
+        with self.assertRaisesRegex(core.AidlcError, "expected a list"):
+            get_provider(GL_CFG).list()
+
+    def test_setup_tolerates_existing_labels(self):
+        labels = [{"name": n, "id": i} for i, n in enumerate(
+            [*core.LABELS, *(f"stage::{s}" for s in core.STAGES)])]
+        def reply(cmd):
+            url, method = cmd[2], cmd[cmd.index("-X") + 1]
+            if url.endswith("/labels") and method == "POST":
+                return {"message": "Label already exists"}
+            if "/labels?" in url:
+                return labels
+            if url.endswith("/boards") and method == "GET":
+                return [{"id": 3, "name": "aidlc", "lists": []}]
+            return {"id": 1}
+        shell = patch_run(self, FakeShell().on(["glab", "api"], reply))
+        p = get_provider(dict(GL_CFG))
+        p.setup(type("A", (), {})())
+        self.assertEqual(p.cfg["board"], 3)
+        self.assertEqual(len([c for c in shell.calls if "/lists" in c[2]]), len(core.STAGES) - 1)
+
+    def test_setup_stops_before_any_change_when_not_logged_in(self):
+        import tempfile
+        from pathlib import Path
+        from tests.helpers import call
+        tmp = Path(tempfile.mkdtemp())
+        original = core.repo_root
+        core.repo_root = lambda: tmp
+        self.addCleanup(setattr, core, "repo_root", original)
+        shell = patch_run(self, FakeShell().on(["glab", "api", "user"], self.UNAUTHORIZED))
+        code, out, err = call("setup", "--provider", "gitlab", "--repo", "grp/app")
+        self.assertNotEqual(code, 0)
+        self.assertIn("glab auth login", out + err)
+        self.assertFalse([c for c in shell.calls if "POST" in c])
+        self.assertFalse((tmp / core.CONFIG_PATH).exists())
+
+
 class AzureAdapter(unittest.TestCase):
     def wi(self, tags="aidlc; type:x; area:web; stage:Shaping", wit="User Story", state="New"):
         return {"id": 8, "fields": {"System.Title": "T", "System.State": state, "System.Tags": tags,
