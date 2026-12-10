@@ -214,11 +214,18 @@ class GitHub(Provider):
                     "--force", "--repo", self.repo)
         print(f"labels: {len(LABELS)} ensured on {self.repo}")
         if not self.project:
+            # Each developer runs setup (the config isn't committed): reuse the team's project.
             title = getattr(args, "title", None) or f"{self.repo.split('/')[1]} delivery"
-            created = self.gh_json("project", "create", "--owner", self.owner, "--title", title,
-                                   "--format", "json")
-            self.project = str(created["number"])
-            print(f"project: created #{self.project} '{title}'")
+            listed = self.gh_json("project", "list", "--owner", self.owner, "--format", "json", "--limit", "200")
+            same = [p for p in listed.get("projects", []) if p.get("title") == title]
+            if same:
+                self.project = str(same[0]["number"])
+                print(f"project: found #{self.project} '{title}'")
+            else:
+                created = self.gh_json("project", "create", "--owner", self.owner, "--title", title,
+                                       "--format", "json")
+                self.project = str(created["number"])
+                print(f"project: created #{self.project} '{title}'")
             try:
                 self.gh("project", "link", self.project, "--owner", self.owner, "--repo", self.repo)
             except AidlcError as exc:

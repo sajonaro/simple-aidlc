@@ -6,9 +6,11 @@
 curl -fsSL https://raw.githubusercontent.com/sajonaro/simple-aidlc/main/install.sh | sh
 ```
 
-aidlc's tooling (`.aidlc/`) isn't in git, so this puts it in place; it keeps
-the team's choices and changes nothing that is committed. Then ask your AI
-assistant **"teach me aidlc"**: it walks you through this page for your repo.
+and then `.aidlc/bin/aidlc setup` (log in first if it asks: `.aidlc/bin/aidlc
+doctor` prints how). aidlc's tooling and board settings aren't in git, so this
+puts them in place; setup finds the team's board and changes nothing that is
+committed. Using Cursor? Add `| sh -s -- --cursor` to the install line. Then
+ask your AI assistant **"teach me aidlc"**: it walks you through this page.
 
 **Before your first task:** that's all. The first command
 prepares itself, and if your login to GitHub, GitLab or Azure DevOps is

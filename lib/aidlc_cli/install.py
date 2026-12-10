@@ -1,13 +1,11 @@
 """Install, upgrade and uninstall aidlc in a project repo.
 
-aidlc's tooling lives in .aidlc/ and stays out of git (a marked section in the repo's
-.gitignore keeps only the board settings and the install choices): each developer
-installs after cloning.
-The project's content is the team's and is committed: docs/knowledge/ and docs/inbox/.
-Outside those go only the files a tool reads at a fixed path: Claude Code's skills,
-one import line in .claude/CLAUDE.md and permission rules in .claude/settings.json;
-Cursor's commands and rule (each only for the assistants chosen); the host's issue and
-PR templates (only with --templates). The generated workflow copies are git-ignored too.
+Only the project's content is committed: docs/knowledge/ and docs/inbox/. Everything
+else aidlc writes is a dot-file that never enters git: .aidlc/ (tooling, board settings,
+install choices), Claude Code's skills, .claude/CLAUDE.md and .claude/settings.local.json,
+Cursor's commands and rule. They are listed in .git/info/exclude, git's ignore list for
+this clone only, so no committed file changes. Each developer runs install and setup
+once after cloning. Host issue/PR templates (--templates) are committed: hosts read them.
 """
 
 from __future__ import annotations
@@ -27,24 +25,24 @@ MANIFEST = ".aidlc/installed.json"
 ASSISTANTS = ("claude", "cursor")
 HOSTS = ("github", "gitlab", "azure")
 TEAM_DIRS = ("knowledge", "inbox")          # the team's, under docs/ (before 0.9: .aidlc/ or root)
-GITIGNORE_START = "# aidlc:start"
-GITIGNORE_END = "# aidlc:end"
-GITIGNORE_BLOCK = f"""{GITIGNORE_START}: aidlc's tooling, not committed; each developer runs the aidlc
-# installer after cloning (see docs/knowledge/README.md)
-.aidlc/*
-!.aidlc/config.json
-!.aidlc/installed.json
-.claude/skills/aidlc-*/
-.cursor/commands/aidlc-*.md
-.cursor/rules/aidlc.mdc
-{GITIGNORE_END}
+IGNORE_START = "# aidlc:start"
+IGNORE_END = "# aidlc:end"
+IGNORE_BLOCK = f"""{IGNORE_START}: aidlc's files, never committed (written by the aidlc installer)
+/.aidlc/
+/.claude/skills/aidlc-*/
+/.claude/CLAUDE.md
+/.claude/settings.local.json
+/.cursor/commands/aidlc-*.md
+/.cursor/rules/aidlc.mdc
+{IGNORE_END}
 """
-# 0.9.0 wrote these instead: removed on upgrade.
+# Where earlier versions put ignore rules: removed on upgrade (0.9.0 nested files, 0.9.1 .gitignore).
 OLD_GITIGNORES = [(".aidlc/.gitignore", None), (".claude/skills/.gitignore", "aidlc-*/"),
                   (".cursor/commands/.gitignore", "aidlc-*.md"), (".cursor/rules/.gitignore", "aidlc.mdc")]
 CLAUDE_MEMORY = ".claude/CLAUDE.md"          # Claude Code reads it like ./CLAUDE.md
 CLAUDE_IMPORT = "@../.aidlc/AGENTS.md"       # imports resolve from the importing file
-CLAUDE_SETTINGS = ".claude/settings.json"     # shared with the team: committed
+CLAUDE_SETTINGS = ".claude/settings.local.json"   # Claude Code's per-person settings
+OLD_CLAUDE_SETTINGS = ".claude/settings.json"     # 0.8.1 to 0.9.1
 # Claude Code runs the CLI without asking, except the commands that run anything (exec)
 # or change aidlc itself. "ask" wins over "allow".
 CLAUDE_PERMISSIONS = {
@@ -147,23 +145,33 @@ def _set_permissions(path: Path, present: bool) -> str | None:
     return None
 
 
-def _set_gitignore(path: Path, present: bool) -> str | None:
-    """Put aidlc's marked section into the repo's .gitignore (refreshed in place), or take
-    it out (deleting a file left empty). Everything else in the file stays."""
+def _exclude_file(target: Path) -> Path | None:
+    """This clone's .git/info/exclude (worktrees included), or None outside git."""
+    try:
+        rel = core.run(["git", "-C", str(target), "rev-parse", "--git-path", "info/exclude"]).strip()
+        return (target / rel).resolve() if rel else None
+    except AidlcError:
+        return target / ".git/info/exclude" if (target / ".git").is_dir() else None
+
+
+def _set_ignore_block(path: Path, present: bool) -> str | None:
+    """Put aidlc's marked section into an ignore file (refreshed in place), or take it out
+    (deleting a file left empty). Everything else in the file stays."""
     text = path.read_text() if path.exists() else ""
-    start, end = text.find(GITIGNORE_START), text.find(GITIGNORE_END)
+    start, end = text.find(IGNORE_START), text.find(IGNORE_END)
     if start != -1 and end > start:
         end = text.find("\n", end) + 1 or len(text)
         rest = text[:start] + text[end:]
     else:
         rest = text
     if present:
-        new = rest.rstrip("\n") + ("\n\n" if rest.strip() else "") + GITIGNORE_BLOCK
+        new = rest.rstrip("\n") + ("\n\n" if rest.strip() else "") + IGNORE_BLOCK
     else:
         new = rest.rstrip("\n") + "\n" if rest.strip() else ""
     if new == text:
         return None
     if new:
+        path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(new)
         return "updated"
     path.unlink()
@@ -171,6 +179,7 @@ def _set_gitignore(path: Path, present: bool) -> str | None:
 
 
 def _remove_old_gitignores(target: Path) -> None:
+    _set_ignore_block(target / ".gitignore", present=False)
     for rel, line in OLD_GITIGNORES:
         path = target / rel
         if line is None:
@@ -221,9 +230,10 @@ def _add_assistant(target: Path, assistant: str, skills: list[Path], report: lis
         d.write_text(text)
     if assistant == "claude":
         _set_line(target / CLAUDE_MEMORY, CLAUDE_IMPORT, present=True)
+        _set_permissions(target / OLD_CLAUDE_SETTINGS, present=False)
         _set_permissions(target / CLAUDE_SETTINGS, present=True)
-        report.append(f"  updated  .claude/ (skills/aidlc-*, {CLAUDE_MEMORY} imports .aidlc/AGENTS.md,"
-                      f" {CLAUDE_SETTINGS} lets Claude run .aidlc/bin/aidlc)")
+        report.append(f"  updated  .claude/ (skills/aidlc-*, CLAUDE.md imports .aidlc/AGENTS.md,"
+                      f" settings.local.json lets Claude run .aidlc/bin/aidlc)")
     else:
         rule = target / CURSOR_RULE
         rule.parent.mkdir(parents=True, exist_ok=True)
@@ -236,8 +246,9 @@ def _drop_assistant(target: Path, assistant: str, skill_names: list[str], report
     if assistant == "claude":
         if _set_line(target / CLAUDE_MEMORY, CLAUDE_IMPORT, present=False):
             gone.append(CLAUDE_MEMORY)
-        if _set_permissions(target / CLAUDE_SETTINGS, present=False):
-            gone.append(CLAUDE_SETTINGS)
+        for rel in (CLAUDE_SETTINGS, OLD_CLAUDE_SETTINGS):
+            if _set_permissions(target / rel, present=False):
+                gone.append(rel)
     elif _remove(target / CURSOR_RULE):
         gone.append(CURSOR_RULE)
     if gone:
@@ -371,9 +382,10 @@ def install(target: Path, provider: str | None = None, force: bool = False,
     shutil.copyfile(src / "templates/AGENTS.md", aidlc / "AGENTS.md")
     (aidlc / "VERSION").write_text(VERSION + "\n")
     _remove_old_gitignores(target)
-    report.append("  updated  .aidlc/ (code, docs, workflows, AGENTS.md; not committed)")
-    if _set_gitignore(target / ".gitignore", present=True):
-        report.append("  updated  .gitignore (aidlc section: keeps aidlc's tooling out of git)")
+    report.append("  updated  .aidlc/ (code, docs, workflows, AGENTS.md)")
+    exclude = _exclude_file(target)
+    if exclude and _set_ignore_block(exclude, present=True):
+        report.append("  updated  .git/info/exclude (aidlc's dot-files stay out of git, in this clone)")
 
     # The team's files: created once, then theirs. Still untouched since install (same
     # hash), they follow the template; --force replaces them anyway.
@@ -460,9 +472,9 @@ def uninstall(target: Path) -> list[str]:
     _remove_old_gitignores(target)
     _remove(target / ".aidlc")
     report.append("  removed  .aidlc/")
-    done = _set_gitignore(target / ".gitignore", present=False)
-    if done:
-        report.append(f"  {done:<8} .gitignore" + (" (aidlc section removed)" if done == "updated" else ""))
+    exclude = _exclude_file(target)
+    if exclude and exclude.exists() and _set_ignore_block(exclude, present=False):
+        report.append("  updated  .git/info/exclude (aidlc section removed)")
 
     print(f"aidlc removed from {target}")
     print("\n".join(report))

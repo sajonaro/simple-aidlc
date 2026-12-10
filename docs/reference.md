@@ -7,7 +7,7 @@ Lookup tables. To get started, see [setup.md](setup.md).
 ## Commands
 
 `.aidlc/bin/aidlc <command>`; every command takes `--help`. Assistants run it
-from the shell; Claude Code is allowed to without asking (`.claude/settings.json`). To get the same commands as `aidlc_*` MCP tools instead, add the
+from the shell; Claude Code is allowed to without asking (`.claude/settings.local.json`). To get the same commands as `aidlc_*` MCP tools instead, add the
 server for yourself (it is kept outside the repo):
 `claude mcp add aidlc -- sh .aidlc/bin/aidlc mcp`.
 
@@ -36,7 +36,7 @@ Types: `request`, `epic`, `story`, `task`, `bug`. Guide topics: `process`,
 | `--claude` · `--cursor` | which assistants get aidlc's workflows (default: Claude Code only). Naming one removes the other's aidlc files |
 | `--templates` · `--no-templates` | add the host's issue and PR templates (`.github/`, `.gitlab/` or `.azuredevops/`, the only files a host reads at the repo root), or remove the unchanged ones again (default: none). Without them the PO adds the request labels by hand ([po-guide.md](po-guide.md)) |
 | `--force` | on install, also overwrite your team's files |
-| `AIDLC_REF=v0.9.1` | install a given tag or branch (default: `main`) |
+| `AIDLC_REF=v0.10.0` | install a given tag or branch (default: `main`) |
 | `GH_TOKEN` · `GITLAB_TOKEN` · `AZURE_DEVOPS_EXT_PAT` | log in with a token instead of `auth login` (`GH_TOKEN` is also needed to install while aidlc's repo is private) |
 | `AIDLC_HOSTS="github gitlab"` | put several host CLIs in the image |
 | `AIDLC_NATIVE=1` | skip Docker, use local Python 3.9+ |
@@ -47,33 +47,39 @@ An upgrade without them keeps the last choice. From a clone of aidlc:
 
 ## What's in your repo
 
-Your project's content is in `docs/` and committed. aidlc's tooling is in
-`.aidlc/` and **not** committed: an aidlc section in your `.gitignore` (between
-`# aidlc:start` and `# aidlc:end`) keeps out everything but the
-board settings and the install choices, so each developer runs the install line
-once after cloning (the PO needs nothing). Outside these go only the files a tool
-reads at a fixed path, and only for what you chose:
+Only your project's content is committed: `docs/knowledge/` and `docs/inbox/`.
+Everything else aidlc writes is a dot-file that stays out of git. The install
+lists them in `.git/info/exclude`, git's ignore list for your clone alone, so no
+committed file (not even `.gitignore`) changes. So each developer, once after
+cloning, runs the install line and `aidlc setup`, which finds the team's board
+(the first run creates it). The PO needs nothing.
 
 | Path | What | In git | When |
 |---|---|---|---|
-| `.gitignore` | the aidlc section (the rest of the file is yours) | yes | always |
 | `docs/knowledge/`, `docs/inbox/` | the product's memory, material to digest | yes | created once, then yours (files nobody edited follow aidlc's template on upgrade) |
-| `.aidlc/config.json`, `.aidlc/installed.json` | the board's settings; the install choices (assistants, templates) | yes | `aidlc setup`; install |
-| `.aidlc/` everything else | launcher, code, Dockerfile, workflows (`skills/`), these docs (`docs/`), `AGENTS.md` (the rules for assistants) | no | always; replaced on every install |
+| `.github/`, `.gitlab/` or `.azuredevops/` | issue and PR templates (hosts only read them from git) | yes | `--templates` |
+| `.aidlc/` | launcher, code, Dockerfile, workflows (`skills/`), these docs (`docs/`), `AGENTS.md` (the rules for assistants), `config.json` (the board, from `setup`), `installed.json` (your install choices) | no | always; replaced on every install |
 | `.claude/skills/aidlc-*` | the workflows as `/commands` | no | Claude Code |
-| `.claude/CLAUDE.md`, `.claude/settings.json` | one line importing `.aidlc/AGENTS.md`; permission to run `.aidlc/bin/aidlc` without asking, except `exec`, `setup`, `install` and `uninstall` (the rest of both files is yours) | yes | Claude Code |
+| `.claude/CLAUDE.md` | one line importing `.aidlc/AGENTS.md` | no | Claude Code |
+| `.claude/settings.local.json` | permission to run `.aidlc/bin/aidlc` without asking, except `exec`, `setup`, `install` and `uninstall` | no | Claude Code |
 | `.cursor/commands/aidlc-*`, `.cursor/rules/aidlc.mdc` | the workflows as commands; the rules | no | `--cursor` |
-| `.github/`, `.gitlab/` or `.azuredevops/` | issue and PR templates | yes | `--templates` |
+
+A file in these places that git already tracks stays tracked: ignore rules only
+apply to new files. Azure DevOps: a change to `work_item_types` or `states` in
+`.aidlc/config.json` is per clone, so each developer makes it.
 
 **Upgrading from an older layout:** the install moves `knowledge/` and `inbox/`
 to `docs/` as they are, from `.aidlc/` (0.8) or the repo root (before 0.8).
 From before 0.8 it also removes `docs/aidlc/`, the aidlc block in `AGENTS.md`
 (and the file, if nothing else is in it, with its import in `CLAUDE.md`) and
-aidlc's entries in `.mcp.json` and `.cursor/mcp.json`. If aidlc's tooling was
-committed, it tells you how to stop tracking it. Commit the result.
+aidlc's entries in `.mcp.json` and `.cursor/mcp.json`. It also takes out the
+ignore rules earlier versions wrote (in `.gitignore`, `.aidlc/` and
+`.claude/skills/`) and moves the permission rules from `.claude/settings.json`
+to `.claude/settings.local.json`. If aidlc's files were committed, it prints
+the command to stop tracking them. Commit the result.
 
 **On uninstall:** `.aidlc/` goes, including `config.json`, and so do aidlc's
-files in `.claude/` and `.cursor/`. The team's files (`docs/knowledge/`,
+files in `.claude/` and `.cursor/` and its section in `.git/info/exclude`. The team's files (`docs/knowledge/`,
 `docs/inbox/`, the templates) go only while unchanged since install, or
 identical to aidlc's template; the rest stay.
 

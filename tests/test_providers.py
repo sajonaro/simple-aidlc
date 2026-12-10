@@ -50,6 +50,28 @@ class GitHubAdapter(unittest.TestCase):
         self.assertIn("type:story,area:web", shell.ran("gh", "issue", "create")[0])
 
 
+class GitHubSetup(unittest.TestCase):
+    def shell(self, projects):
+        return (FakeShell()
+                .on(["gh", "project", "list"], {"projects": projects})
+                .on(["gh", "project", "create"], {"number": 9})
+                .on(["gh", "project", "field-list"], {"fields": [{"name": "Stage"}]}))
+
+    def test_reuses_the_teams_project(self):
+        shell = patch_run(self, self.shell([{"number": 4, "title": "r delivery"}]))
+        p = get_provider({"provider": "github", "repo": "o/r", "owner": "o"})
+        p.setup(type("A", (), {})())
+        self.assertEqual(p.cfg["project"], 4)
+        self.assertFalse(shell.ran("gh", "project", "create"))
+
+    def test_creates_one_when_there_is_none(self):
+        shell = patch_run(self, self.shell([{"number": 2, "title": "other"}]))
+        p = get_provider({"provider": "github", "repo": "o/r", "owner": "o"})
+        p.setup(type("A", (), {})())
+        self.assertEqual(p.cfg["project"], 9)
+        self.assertTrue(shell.ran("gh", "project", "create"))
+
+
 class GitLabAdapter(unittest.TestCase):
     def test_get_splits_stage_from_labels(self):
         patch_run(self, FakeShell().on(["glab", "api", "projects/grp%2Fapp/issues/5"], {

@@ -46,16 +46,16 @@ class Install(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             t = repo(tmp)
             quiet(install, t, provider="gitlab")
-            self.assertEqual(top(t), [".aidlc", ".claude", ".gitignore", "docs"])
+            self.assertEqual(top(t), [".aidlc", ".claude", "docs"])
             for rel in AIDLC + [".claude/skills/aidlc-build/SKILL.md"]:
                 self.assertTrue((t / rel).is_file(), rel)
             self.assertEqual((t / ".claude/CLAUDE.md").read_text(), "@../.aidlc/AGENTS.md\n")
-            perms = json.loads((t / ".claude/settings.json").read_text())["permissions"]
+            perms = json.loads((t / ".claude/settings.local.json").read_text())["permissions"]
             self.assertEqual(perms["allow"], ["Bash(.aidlc/bin/aidlc:*)"])
             self.assertIn("Bash(.aidlc/bin/aidlc exec:*)", perms["ask"])
             self.assertFalse(list(t.rglob("__pycache__")))
 
-    def test_tooling_stays_out_of_git(self):
+    def test_only_the_projects_content_reaches_git(self):
         with tempfile.TemporaryDirectory() as tmp:
             t = Path(tmp)
             subprocess.run(["git", "init", "-q", tmp], check=True)
@@ -63,16 +63,11 @@ class Install(unittest.TestCase):
             (t / ".aidlc/config.json").write_text("{}")
             listed = subprocess.run(["git", "-C", tmp, "status", "--porcelain", "-uall"],
                                     capture_output=True, text=True, check=True).stdout.split()
-            files = sorted(f for f in listed if f != "??")
-            self.assertIn(".aidlc/config.json", files)
-            self.assertIn(".aidlc/installed.json", files)
-            self.assertIn("docs/knowledge/glossary.md", files)
-            self.assertIn(".claude/settings.json", files)
-            self.assertIn(".gitignore", files)
-            self.assertFalse([f for f in files if f.endswith(".gitignore") and f != ".gitignore"])
-            for f in files:
-                self.assertFalse(f.startswith((".aidlc/lib", ".aidlc/skills", ".aidlc/docs", ".claude/skills/aidlc",
-                                               ".cursor/commands/aidlc", ".cursor/rules/aidlc")), f)
+            files = [f for f in listed if f != "??"]
+            self.assertTrue(files)
+            self.assertEqual([f for f in files if not f.startswith(("docs/knowledge/", "docs/inbox/"))], [])
+            quiet(uninstall, t)
+            self.assertNotIn("aidlc", (t / ".git/info/exclude").read_text())
 
     def test_upgrade_from_08_moves_the_teams_folders_to_docs(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -93,29 +88,30 @@ class Install(unittest.TestCase):
                              (ROOT / "templates/common/inbox/README.md").read_bytes())
             self.assertFalse((t / ".aidlc/knowledge").exists())
 
-    def test_gitignore_section_keeps_the_rest(self):
+    def test_upgrade_clears_earlier_ignore_files_and_shared_permissions(self):
         with tempfile.TemporaryDirectory() as tmp:
             t = repo(tmp)
-            (t / ".gitignore").write_text("node_modules/\n")
+            (t / ".gitignore").write_text("node_modules/\n\n# aidlc:start: old\n.aidlc/*\n# aidlc:end\n")  # 0.9.1
             (t / ".aidlc").mkdir()
-            (t / ".aidlc/.gitignore").write_text("*\n")                      # as 0.9.0 left it
+            (t / ".aidlc/.gitignore").write_text("*\n")                                          # 0.9.0
             (t / ".claude/skills").mkdir(parents=True)
             (t / ".claude/skills/.gitignore").write_text("aidlc-*/\n")
+            shared = {"model": "x", "permissions": {"allow": ["Bash(.aidlc/bin/aidlc:*)", "Bash(make:*)"]}}
+            (t / ".claude/settings.json").write_text(json.dumps(shared))                         # 0.8.1
             quiet(install, t, provider="gitlab")
             quiet(install, t, provider="gitlab")
-            text = (t / ".gitignore").read_text()
-            self.assertTrue(text.startswith("node_modules/\n\n# aidlc:start"))
-            self.assertEqual(text.count("# aidlc:start"), 1)
+            self.assertEqual((t / ".gitignore").read_text(), "node_modules/\n")
             self.assertFalse((t / ".aidlc/.gitignore").exists())
             self.assertFalse((t / ".claude/skills/.gitignore").exists())
-            quiet(uninstall, t)
-            self.assertEqual((t / ".gitignore").read_text(), "node_modules/\n")
+            self.assertEqual(json.loads((t / ".claude/settings.json").read_text()),
+                             {"model": "x", "permissions": {"allow": ["Bash(make:*)"]}})
+            self.assertEqual((t / ".git/info/exclude").read_text().count("# aidlc:start"), 1)
 
     def test_cursor_only(self):
         with tempfile.TemporaryDirectory() as tmp:
             t = repo(tmp)
             quiet(install, t, provider="github", assistants=["cursor"])
-            self.assertEqual(top(t), [".aidlc", ".cursor", ".gitignore", "docs"])
+            self.assertEqual(top(t), [".aidlc", ".cursor", "docs"])
             self.assertFalse((t / ".cursor/commands/aidlc-review.md").read_text().startswith("---"))
             self.assertIn("alwaysApply: true", (t / ".cursor/rules/aidlc.mdc").read_text())
 
@@ -171,7 +167,7 @@ class Install(unittest.TestCase):
             self.assertEqual((t / "AGENTS.md").read_text(), "# Product rules\n\nUse tabs.\n")
             self.assertEqual((t / "CLAUDE.md").read_text(), "@AGENTS.md\n\nBe terse.\n")
             self.assertEqual(json.loads((t / ".mcp.json").read_text()), {"mcpServers": {"other": {"command": "x"}}})
-            self.assertEqual(top(t), [".aidlc", ".claude", ".gitignore", ".mcp.json", "AGENTS.md", "CLAUDE.md", "docs"])
+            self.assertEqual(top(t), [".aidlc", ".claude", ".mcp.json", "AGENTS.md", "CLAUDE.md", "docs"])
             self.assertFalse((t / ".aidlc/installed.json").read_text().count('"cursor"'))
 
     def test_old_install_with_nothing_of_the_teams_leaves_no_root_files(self):
@@ -180,7 +176,7 @@ class Install(unittest.TestCase):
             quiet(install, t, provider="gitlab")
             legacy(t, agents_extra="", claude_extra="")
             quiet(install, t, provider="gitlab")
-            self.assertEqual(top(t), [".aidlc", ".claude", ".gitignore", "docs"])
+            self.assertEqual(top(t), [".aidlc", ".claude", "docs"])
 
     def test_one_line_installer_piped_into_sh(self):
         # Like `curl ... | sh`: the script arrives on stdin. Local source, no Docker.
@@ -190,7 +186,7 @@ class Install(unittest.TestCase):
             subprocess.run(["sh", "-s", "--", "--claude", "--gitlab", "--templates"],
                            input=(ROOT / "install.sh").read_text(),
                            cwd=tmp, env=env, capture_output=True, text=True, check=True)
-            self.assertEqual(top(Path(tmp)), [".aidlc", ".claude", ".gitignore", ".gitlab", "docs"])
+            self.assertEqual(top(Path(tmp)), [".aidlc", ".claude", ".gitlab", "docs"])
 
     def test_installed_launcher_runs_natively(self):
         # The Docker path is checked by hand (see README); AIDLC_NATIVE=1 skips Docker.
@@ -219,9 +215,8 @@ def legacy(t: Path, agents_extra: str = "", claude_extra: str = "Be terse.\n") -
     (t / "docs/inbox").rename(t / "inbox")
     (a / "docs").rename(t / "docs/aidlc")
     (a / "AGENTS.md").unlink()
-    (t / ".gitignore").unlink()
     (a / "installed.json").write_text(json.dumps({"assistants": ["claude", "cursor"], "templates": True}))
-    for rel in (".claude/CLAUDE.md", ".claude/settings.json"):
+    for rel in (".claude/CLAUDE.md", ".claude/settings.local.json"):
         (t / rel).unlink()
     block = f"{core.AGENTS_START}\nrules\n{core.AGENTS_END}\n"
     (t / "AGENTS.md").write_text(agents_extra + block)

@@ -16,8 +16,8 @@ curl -fsSL https://raw.githubusercontent.com/sajonaro/simple-aidlc/main/install.
 ```
 
 Your product's memory goes into `docs/knowledge/` and `docs/inbox/`; aidlc's
-tooling into `.aidlc/` (kept out of git) and `.claude/`. Nothing else at the
-root of your repo. Cursor, or issue templates for the PO: see
+tooling into `.aidlc/` and `.claude/`, which never enter git. Nothing else at
+the root of your repo, and no committed file changes. Cursor, or issue templates for the PO: see
 [setup.md](docs/setup.md#1-install).
 
 Then open the repo in your AI assistant and say **"teach me aidlc"**.

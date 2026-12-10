@@ -96,7 +96,7 @@ def cmd_setup(args) -> int:
     provider = get_provider(cfg)
     manual = provider.setup(args)
     cfg = provider.cfg
-    print(f"config: wrote {core.save_config(cfg).relative_to(root)} (commit it)")
+    print(f"config: wrote {core.save_config(cfg).relative_to(root)} (this clone only: each developer runs setup once)")
     if manual:
         print("\nLeft for a human (no API for these):")
         for step in manual:

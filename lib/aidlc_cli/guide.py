@@ -70,10 +70,11 @@ def _state() -> list[str]:
         return ["- not inside a git repo"]
     lines = []
     if (root / ".aidlc/config.json").is_file():
-        lines.append("- board connected (`.aidlc/config.json`). Joining? Only check your own login: "
+        lines.append("- board connected in this clone (`.aidlc/config.json`). Check your own login: "
                      "`.aidlc/bin/aidlc doctor` prints the fix if it is missing")
     else:
-        lines.append("- board NOT connected yet: someone runs `.aidlc/bin/aidlc setup` once (topic `setup`)")
+        lines.append("- board NOT connected in this clone: run `.aidlc/bin/aidlc setup` (it finds the team's "
+                     "board, or creates it the first time; topic `setup`)")
     arch = root / "docs/knowledge/architecture.md"
     if arch.is_file():
         text = arch.read_text()

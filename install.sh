@@ -11,7 +11,7 @@
 # host templates. An upgrade without options keeps the last choice.
 #
 # Environment:
-#   AIDLC_REF=v0.9.1   install a tag or branch (default: main)
+#   AIDLC_REF=v0.10.0   install a tag or branch (default: main)
 #   GH_TOKEN=...       needed while the aidlc repo is private
 #   AIDLC_REPO=o/r     install from a fork
 #   AIDLC_SOURCE=dir   install from a local checkout (no download)

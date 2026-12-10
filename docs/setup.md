@@ -14,11 +14,11 @@ In the root of your product repo:
 curl -fsSL https://raw.githubusercontent.com/sajonaro/simple-aidlc/main/install.sh | sh
 ```
 
-Your project's content goes into `docs/knowledge/` and `docs/inbox/` (commit
-them). aidlc's tooling goes into `.aidlc/`, which keeps itself out of git: each
-developer runs this same line once after cloning. Claude Code gets the
-workflows in `.claude/`, with permission to run aidlc's commands without asking
-each time. Nothing else is added at the root of your repo. Using Cursor, or want
+Your project's content goes into `docs/knowledge/` and `docs/inbox/`: commit
+them. Everything else is a dot-file that never enters git: aidlc's tooling in
+`.aidlc/`, and for Claude Code the workflows in `.claude/` with permission to
+run aidlc's commands without asking. No committed file changes, not even
+`.gitignore`, so each developer runs this same line once after cloning. Using Cursor, or want
 the host's issue and PR templates for the PO? Add options, e.g.
 `| sh -s -- --cursor --templates`. All options and what goes where:
 [reference.md](reference.md#settings).
