@@ -1,8 +1,10 @@
 """GitLab: Issues + an issue Board whose lists are scoped labels `stage::<Stage>`.
 
-A closed issue is Done, whatever its label says: GitLab closes an issue when the MR
-that says `Closes #n` merges, without touching labels. aidlc fixes such a stale label
-the next time it reads the issue.
+Done and closed go together. `aidlc move <n> Done` closes the issue; a move to any
+other stage reopens it. An issue closed some other way (GitLab's auto-close on merge,
+the board's Closed list) is Done whatever its label says, and aidlc fixes the stale
+label the next time it reads the issue. So GitLab's "Auto-close referenced issues"
+setting can be on or off.
 
 A stage move adds the new `stage::` label and removes the others in one request.
 Paid plans would drop the old one anyway (scoped labels); GitLab Free does not,
@@ -159,7 +161,8 @@ class GitLab(Provider):
         stage = normalize_stage(stage)
         others = [f"{STAGE_PREFIX}{s}" for s in STAGES if s != stage]
         self.api(f"{self.base}/issues/{number}", "PUT", add_labels=f"{STAGE_PREFIX}{stage}",
-                 remove_labels=",".join(others))
+                 remove_labels=",".join(others),
+                 state_event="close" if stage == "Done" else "reopen")   # a no-op when already so
 
     # merge requests ------------------------------------------------------- #
     def _mr(self, d: dict) -> PullRequest:

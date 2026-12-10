@@ -90,6 +90,12 @@ class GitLabAdapter(unittest.TestCase):
         self.assertIn("add_labels=stage::In Progress", call)
         # GitLab Free keeps old scoped labels, so the others go in the same request
         self.assertIn("remove_labels=stage::Inbox,stage::Shaping,stage::Todo,stage::In Review,stage::Done", call)
+        self.assertIn("state_event=reopen", call)
+
+    def test_move_to_done_closes_the_issue(self):
+        shell = patch_run(self, FakeShell())
+        get_provider(GL_CFG).set_stage(5, "done")
+        self.assertIn("state_event=close", shell.calls[0])
 
     def test_assign_me_keeps_existing_assignees(self):
         shell = patch_run(self, FakeShell()

@@ -9,6 +9,8 @@ the `aidlc-guide` workflow.
   `aidlc_*` MCP tools, never `gh`, `glab` or `az`.
 - **No item, no work.** Code only on a Todo item you claimed with
   `aidlc claim <n>`: one branch, one PR. Leave others' items and branches alone.
+- **After a merge** the item stays In Review until it is accepted (the PO accepts
+  work users will notice). Then `aidlc move <n> Done`, which also closes it.
 - **Stay in scope.** If the story is wrong, stop, ask on the item, add
   `needs-po`.
 - **`docs/knowledge/` is the product's memory.** Start from

@@ -64,6 +64,8 @@ aidlc claim 42                       # assigns you, In Progress, new branch
 aidlc show 42 --comments             # the acceptance criteria (AC1…) and plan
 # write one test per AC (test_ac1_…), make it pass, commit "#42 AC1: …"
 aidlc pr create 42 --title "…"       # opens the PR, item → In Review
+# merged, and accepted by the PO if users will notice it:
+aidlc move 42 Done                   # Done, and the item is closed
 ```
 </details>
 
