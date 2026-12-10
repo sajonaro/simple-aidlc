@@ -18,3 +18,8 @@ Update it in the same PR as the code that changes it.
 - **Stable headings:** stories link to them; rename together with the links.
 - **Evidence:** cite a code path, issue or document; mark guesses `(unverified)`.
 - **Lessons:** a line or two where the next person looks, `(learned YYYY-MM-DD, #n)`.
+
+## Working in this repo
+
+<!-- Exact build, test and lint commands, and traps (a misleading folder, a test
+     needing a service, a generated file). aidlc-adopt drafts this. -->

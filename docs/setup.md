@@ -14,9 +14,10 @@ In the root of your product repo:
 curl -fsSL https://raw.githubusercontent.com/sajonaro/simple-aidlc/main/install.sh | sh
 ```
 
-That sets up both Claude Code and Cursor, plus the host's issue templates. To
-take only what you use, add options, e.g. `| sh -s -- --claude --gitlab`
-(add `--no-templates` to skip the issue templates). All options:
+Everything goes into `.aidlc/`, plus the workflows in `.claude/` for Claude
+Code. Nothing is added at the root of your repo. Using Cursor, or want the
+host's issue and PR templates for the PO? Add options, e.g.
+`| sh -s -- --cursor --templates`. All options and what goes where:
 [reference.md](reference.md#settings).
 
 ## 2. Let your assistant do the rest
@@ -26,7 +27,7 @@ Open the repo in Claude Code (or any AI assistant) and say:
 > **teach me aidlc**
 
 It checks what's done, connects the board with you, fills in or drafts
-`knowledge/`, and shows you your first step.
+`.aidlc/knowledge/`, and shows you your first step.
 
 ---
 
@@ -68,15 +69,17 @@ reuses that and you can skip the login line.
    </details>
 
 2. **Check:** `aidlc doctor`
-3. **Fill in `knowledge/`**:
-   - new project: write `knowledge/product.md` and `knowledge/glossary.md`;
+3. **Fill in `.aidlc/knowledge/`**:
+   - new project: write `.aidlc/knowledge/product.md` and `.aidlc/knowledge/glossary.md`;
    - existing code: run `/aidlc-adopt` in your assistant (it drafts
      everything from the code, in one PR for you to review).
 4. **Commit:** `git add -A && git commit -m "Adopt aidlc"`
 5. **Tell the team:** the PO reads [po-guide.md](po-guide.md), developers
-   read [developer-guide.md](developer-guide.md). Both are in `docs/aidlc/`.
+   read [developer-guide.md](developer-guide.md). Both are in `.aidlc/docs/`.
 
 **Upgrade:** run the install line again. Your own files are never overwritten.
+From before 0.8, the upgrade also moves `knowledge/` and `inbox/` into `.aidlc/`
+and clears aidlc's files from the repo root; commit that.
 
 **Uninstall:** in the root of the repo,
 
@@ -84,8 +87,8 @@ reuses that and you can skip the login line.
 curl -fsSL https://raw.githubusercontent.com/sajonaro/simple-aidlc/main/uninstall.sh | sh
 ```
 
-or `.aidlc/bin/aidlc uninstall`. Files your team changed in `knowledge/`,
-`inbox/` and the templates stay; the board on your host is not touched.
+or `.aidlc/bin/aidlc uninstall`. Files your team changed in `.aidlc/knowledge/`,
+`.aidlc/inbox/` and the templates stay; the board on your host is not touched.
 
 Installer options, what lands where, Docker details and the CLI:
 [reference.md](reference.md).

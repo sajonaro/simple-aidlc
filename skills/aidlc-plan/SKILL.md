@@ -12,11 +12,11 @@ enough to read in two minutes.
 ## Steps
 
 1. **Read:** the story and comments (`aidlc show <n> --comments`), its epic, the
-   cited `knowledge/` sections, `knowledge/README.md`, and the titles in
-   `knowledge/decisions/`.
+   cited `.aidlc/knowledge/` sections, `.aidlc/knowledge/README.md`, and the titles in
+   `.aidlc/knowledge/decisions/`.
 2. **Find the code from the area,** not by searching everything: the story's
    `area:*` labels map to folders in the Areas table of
-   `knowledge/architecture.md`. Read the code it touches and the patterns to
+   `.aidlc/knowledge/architecture.md`. Read the code it touches and the patterns to
    follow. Explore wider in a sub-agent if you must; keep only what the build
    needs.
 3. **Post the plan** with `aidlc comment <n> --body-file <tmp>`:
@@ -40,7 +40,7 @@ enough to read in two minutes.
    ## Context
    The build loads this and nothing else unless it has to.
    - **Read:** `src/billing/invoice.py` (overdue rule), `tests/billing/test_invoice.py` (pattern to copy) — at most ~10 paths, each with why
-   - **Knowledge:** `knowledge/domain.md#business-rules` (BR-3)
+   - **Knowledge:** `.aidlc/knowledge/domain.md#business-rules` (BR-3)
    - **Related items:** #12 (same area, in review)
    - **Ignore:** `src/legacy/billing/` (looks related, is dead code)
    ```

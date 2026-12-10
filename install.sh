@@ -5,11 +5,13 @@
 #
 # Options go after `sh -s --`:
 #   ... | sh -s -- [path] [--github|--gitlab|--azure] [--claude] [--cursor]
-#                  [--no-templates] [--force]
-#   e.g. ... | sh -s -- --claude --gitlab
+#                  [--templates|--no-templates] [--force]
+#   e.g. ... | sh -s -- --cursor --templates
+# Default: everything in .aidlc/, the workflows in .claude/ for Claude Code, no
+# host templates. An upgrade without options keeps the last choice.
 #
 # Environment:
-#   AIDLC_REF=v0.7.0   install a tag or branch (default: main)
+#   AIDLC_REF=v0.8.0   install a tag or branch (default: main)
 #   GH_TOKEN=...       needed while the aidlc repo is private
 #   AIDLC_REPO=o/r     install from a fork
 #   AIDLC_SOURCE=dir   install from a local checkout (no download)

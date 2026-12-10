@@ -135,19 +135,8 @@ def branch_name(number: int, title: str) -> str:
     return f"{number}-{slugify(title)}"
 
 
-def upsert_block(text: str, block: str) -> str:
-    """Insert or replace the aidlc-managed block in a Markdown file."""
-    managed = f"{AGENTS_START}\n{block.strip()}\n{AGENTS_END}"
-    pattern = re.compile(re.escape(AGENTS_START) + r".*?" + re.escape(AGENTS_END), re.S)
-    if pattern.search(text):
-        return pattern.sub(lambda _: managed, text)
-    if not text.strip():
-        return managed + "\n"
-    return text.rstrip("\n") + "\n\n" + managed + "\n"
-
-
 def remove_block(text: str) -> str:
-    """Take the aidlc-managed block out of a Markdown file, with the blank lines around it."""
+    """Take the aidlc-managed block (written into AGENTS.md before 0.8) out of a Markdown file."""
     pattern = re.compile(r"\n*" + re.escape(AGENTS_START) + r".*?" + re.escape(AGENTS_END) + r"\n*", re.S)
     out = pattern.sub("\n\n", text).strip("\n")
     return out + "\n" if out else ""

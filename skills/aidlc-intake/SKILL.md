@@ -1,6 +1,6 @@
 ---
 name: aidlc-intake
-description: Digest incoming material (a Request item, a PRD, notes, a file in inbox/) into knowledge updates plus draft epics and stories on the board. Use when the PO or anyone brings new requirements, documents or ideas.
+description: Digest incoming material (a Request item, a PRD, notes, a file in .aidlc/inbox/) into knowledge updates plus draft epics and stories on the board. Use when the PO or anyone brings new requirements, documents or ideas.
 ---
 
 # aidlc-intake: from raw input to draft stories
@@ -8,13 +8,13 @@ description: Digest incoming material (a Request item, a PRD, notes, a file in i
 `aidlc` means `.aidlc/bin/aidlc` (or the `aidlc_*` tools).
 Turn messy input into testable work. You draft; people decide.
 **Input:** a Request item (`aidlc show <n> --comments`), a file or folder in
-`inbox/`, or pasted text. None given: `aidlc list --type request --stage Inbox`
-plus new `inbox/` files, and ask which.
+`.aidlc/inbox/`, or pasted text. None given: `aidlc list --type request --stage Inbox`
+plus new `.aidlc/inbox/` files, and ask which.
 
 ## Steps
 
-1. **Read** the input fully, then `knowledge/product.md`, `glossary.md`,
-   `domain.md`, and whatever else in `knowledge/` it touches. `aidlc list` for
+1. **Read** the input fully, then `.aidlc/knowledge/product.md`, `glossary.md`,
+   `domain.md`, and whatever else in `.aidlc/knowledge/` it touches. `aidlc list` for
    existing epics and stories on the topic.
 2. **Extract** (in your notes): goals, actors, capabilities; rules and
    constraints; new or conflicting terms; gaps a builder will hit.
@@ -30,21 +30,21 @@ plus new `inbox/` files, and ask which.
    Stories are small (1–3 days), independent and testable, split by user
    outcome, never by layer ("backend story" + "frontend story").
 5. **Once the user confirms, write** (bodies to a temp file first):
-   - `knowledge/` edits, short, linking the source;
+   - `.aidlc/knowledge/` edits, short, linking the source;
    - stories: `aidlc new --type story --title "…" --body-file <f> --label ai-draft --label area:<x>`
      (plus `--label needs-po` when a question is open), body from the template;
    - the epic: `aidlc new --type epic … --label ai-draft`, body = outcome,
      success measure, and a checklist of its stories (`- [ ] #12`), added with
      `aidlc edit <epic> --body-file` once they exist;
    - the source Request: comment with links to what was created, then
-     `aidlc move <n> Done`. Move processed files to `inbox/processed/`.
-6. **Report:** what was created, what changed in `knowledge/`, the questions
+     `aidlc move <n> Done`. Move processed files to `.aidlc/inbox/processed/`.
+6. **Report:** what was created, what changed in `.aidlc/knowledge/`, the questions
    waiting for the PO.
 
 ## Story template
 
 ```markdown
-**As a** <actor from knowledge/product.md> **I want** <capability> **so that** <benefit>.
+**As a** <actor from .aidlc/knowledge/product.md> **I want** <capability> **so that** <benefit>.
 
 ### Acceptance criteria
 - **AC1** Given <context>, when <action>, then <observable result>.
@@ -56,7 +56,7 @@ plus new `inbox/` files, and ask which.
 - [ ] Q1 (for PO): … Default if no answer: …
 
 ### Context
-Epic: #<n> · Source: #<request> / inbox/<file> · Knowledge: knowledge/<file>#<section>
+Epic: #<n> · Source: #<request> / .aidlc/inbox/<file> · Knowledge: .aidlc/knowledge/<file>#<section>
 ```
 
 ## Rules

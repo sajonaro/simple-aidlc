@@ -19,12 +19,10 @@ class Helpers(unittest.TestCase):
         self.assertEqual(core.branch_name(12, "Owners see overdue invoices!"), "12-owners-see-overdue-invoices")
         self.assertEqual(core.branch_name(3, "???"), "3-work")
 
-    def test_upsert_block(self):
-        once = core.upsert_block("# Mine\n\nkeep me\n", "v1")
-        twice = core.upsert_block(once, "v2")
-        self.assertTrue(twice.startswith("# Mine\n\nkeep me\n\n"))
-        self.assertNotIn("v1", twice)
-        self.assertEqual(twice.count(core.AGENTS_START), 1)
+    def test_remove_block(self):
+        text = f"# Mine\n\nkeep me\n\n{core.AGENTS_START}\nold\n{core.AGENTS_END}\n"
+        self.assertEqual(core.remove_block(text), "# Mine\n\nkeep me\n")
+        self.assertEqual(core.remove_block(f"{core.AGENTS_START}\nold\n{core.AGENTS_END}\n"), "")
 
     def test_strip_frontmatter(self):
         self.assertEqual(core.strip_frontmatter("---\nname: a\n---\n\n# Body\n"), "# Body\n")

@@ -1,6 +1,6 @@
 """`aidlc guide`: explain aidlc to a person or an AI assistant, from the installed docs.
 
-The text comes from docs/aidlc/ (product repo) or docs/ (the aidlc repo itself), so
+The text comes from .aidlc/docs/ (product repo) or docs/ (the aidlc repo itself), so
 the guide never drifts from the documentation. Exposed to assistants as the
 `aidlc_guide` MCP tool.
 """
@@ -31,10 +31,10 @@ def _root() -> Path | None:
 
 def docs_dir() -> Path:
     root = _root()
-    for d in ([root / "docs/aidlc"] if root else []) + [FRAMEWORK / "docs"]:
+    for d in ([root / ".aidlc/docs"] if root else []) + [FRAMEWORK / "docs"]:
         if (d / "process.md").is_file():
             return d
-    raise AidlcError("aidlc's docs are missing: re-run the installer to restore docs/aidlc/")
+    raise AidlcError("aidlc's docs are missing: re-run the installer to restore .aidlc/docs/")
 
 
 def skills_dir() -> Path | None:
@@ -74,16 +74,16 @@ def _state() -> list[str]:
                      "`.aidlc/bin/aidlc doctor` prints the fix if it is missing")
     else:
         lines.append("- board NOT connected yet: someone runs `.aidlc/bin/aidlc setup` once (topic `setup`)")
-    arch = root / "knowledge/architecture.md"
+    arch = root / ".aidlc/knowledge/architecture.md"
     if arch.is_file():
         text = arch.read_text()
         if "Surveyed:" in text and "<commit sha>" not in text:
-            lines.append("- knowledge/ was drafted from the code (aidlc-adopt ran)")
+            lines.append("- .aidlc/knowledge/ was drafted from the code (aidlc-adopt ran)")
         elif "<Main components" in text:
-            lines.append("- knowledge/ is still the empty template: for an existing codebase run the "
+            lines.append("- .aidlc/knowledge/ is still the empty template: for an existing codebase run the "
                          "aidlc-adopt workflow, for a new one fill in product.md and glossary.md")
         else:
-            lines.append("- knowledge/ has content")
+            lines.append("- .aidlc/knowledge/ has content")
     return lines
 
 
@@ -94,8 +94,8 @@ def overview() -> str:
 
 aidlc keeps a team (each person with their own AI assistant) working as one
 project. Work items live on the host's board and move through six stages:
-**{' → '.join(STAGES)}**. Product knowledge lives in `knowledge/` (start
-from `knowledge/README.md`). The PO works only in the browser.
+**{' → '.join(STAGES)}**. Product knowledge lives in `.aidlc/knowledge/` (start
+from `.aidlc/knowledge/README.md`). The PO works only in the browser.
 
 ## Who does what
 - **Product Owner:** brings requests, answers `needs-po` questions, orders

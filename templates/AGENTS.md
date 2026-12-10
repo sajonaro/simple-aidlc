@@ -1,6 +1,6 @@
-## aidlc: how work happens in this repo
+# aidlc: how work happens in this repo
 
-The process is `docs/aidlc/process.md`; read it before shaping or building.
+The process is `.aidlc/docs/process.md`; read it before shaping or building.
 Someone new, or "how does aidlc work?": run `.aidlc/bin/aidlc guide` and follow
 the `aidlc-guide` workflow.
 
@@ -11,12 +11,13 @@ the `aidlc-guide` workflow.
   `aidlc claim <n>`: one branch, one PR. Leave others' items and branches alone.
 - **Stay in scope.** If the story is wrong, stop, ask on the item, add
   `needs-po`.
-- **`knowledge/` is the product's memory.** Start from `knowledge/README.md`
-  and read only what the task needs (`area:*` labels map to folders in
-  `knowledge/architecture.md`). Update it in the same PR, including anything
+- **`.aidlc/knowledge/` is the product's memory.** Start from
+  `.aidlc/knowledge/README.md` (its "Working in this repo" section has the build
+  and test commands) and read only what the task needs (`area:*` labels map to folders in
+  `.aidlc/knowledge/architecture.md`). Update it in the same PR, including anything
   you had to work out.
 
-### Workflows
+## Workflows
 
 In Claude Code they are `/commands`; otherwise open
 `.aidlc/skills/<name>/SKILL.md` and follow it.
@@ -25,7 +26,7 @@ In Claude Code they are `/commands`; otherwise open
 |---|---|
 | someone new, "teach me aidlc", "what next?" | `aidlc-guide` |
 | first time in a repo with existing code and issues | `aidlc-adopt` |
-| a request, PRD or `inbox/` file arrives | `aidlc-intake` |
+| a request, PRD or `.aidlc/inbox/` file arrives | `aidlc-intake` |
 | make a story ready, apply the PO's answers | `aidlc-refine` |
 | plan a story | `aidlc-plan` |
 | build a Todo item, open the PR | `aidlc-build` |

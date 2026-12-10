@@ -15,7 +15,7 @@ description: Write a plain-language status report of the board for the PO and th
    `git log --since=<date> --merges --oneline origin/<default branch>` for what
    landed. Compare with the previous report if there is one. Group by epic
    (epic checklists list their stories).
-2. **Knowledge check, for the team:** if `knowledge/architecture.md` starts
+2. **Knowledge check, for the team:** if `.aidlc/knowledge/architecture.md` starts
    with a `Surveyed: <sha>` line, run `git diff --stat <sha>..HEAD` and note
    areas whose folders changed a lot, and new folders in no area.
 3. **Write:**

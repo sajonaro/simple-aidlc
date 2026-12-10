@@ -8,14 +8,14 @@ description: Take a story in Shaping, check it against the Definition of Ready, 
 `aidlc` means `.aidlc/bin/aidlc` (or the `aidlc_*` tools).
 **Input:** a story, task or bug. None given: run `aidlc board` and offer
 Shaping items without `needs-po`, and those whose `needs-po` was just removed.
-The Definition of Ready is in `docs/aidlc/process.md`.
+The Definition of Ready is in `.aidlc/docs/process.md`.
 
 ## Steps
 
-1. **Read:** `aidlc show <n> --comments`, the epic, the cited `knowledge/`
+1. **Read:** `aidlc show <n> --comments`, the epic, the cited `.aidlc/knowledge/`
    sections.
 2. **Apply answers:** for each answered question, rewrite the affected ACs,
-   tick the question, record new rules or terms in `knowledge/`. Tell the user
+   tick the question, record new rules or terms in `.aidlc/knowledge/`. Tell the user
    if an answer changes the scope noticeably.
 3. **Check every Definition of Ready item.** Fix what you can without
    inventing scope (wording, AC format, glossary terms, area label). Anything

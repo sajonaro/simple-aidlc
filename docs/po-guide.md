@@ -9,8 +9,10 @@ terminal.
 ## Your four steps
 
 1. **Bring work in.** Open a new issue and pick the **Request** form. Write it
-   the way you'd tell a colleague; rough is fine. For a long document (PRD,
-   notes), upload it into the repo's `inbox/` folder instead.
+   the way you'd tell a colleague; rough is fine. No **Request** form? Your
+   team installed aidlc without it: write a plain issue and add the labels from
+   the table below, or the team won't see it. For a long document (PRD,
+   notes), upload it into the repo's `.aidlc/inbox/` folder instead.
 2. **Answer questions.** Filter the board by the label **`needs-po`**. Reply in
    a comment, then remove the label. Questions block the work, so try to answer
    within a day or two.
@@ -29,11 +31,11 @@ first.
 
 | | Bring work in | Filter by `needs-po` |
 |---|---|---|
-| **GitLab** | Issues → New issue → template **Request** | type `needs-po` in the board's filter bar |
-| **GitHub** | Issues → New issue → **Request** | type `label:needs-po` in the board's filter bar |
+| **GitLab** | Issues → New issue → template **Request** (no form: labels `type:request` and `stage::Inbox`) | type `needs-po` in the board's filter bar |
+| **GitHub** | Issues → New issue → **Request** (no form: label `type:request`) | type `label:needs-po` in the board's filter bar |
 | **Azure DevOps** | Boards → Work items → New Work Item → **Issue**, then add the tags `aidlc` and `stage:Inbox` (without `aidlc` the team won't see it) | filter the board by tag `needs-po` |
 
-To upload a document: open the `inbox/` folder in the repository's web page and
+To upload a document: open the `.aidlc/inbox/` folder in the repository's web page and
 use **Upload file**.
 </details>
 

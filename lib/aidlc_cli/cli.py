@@ -60,7 +60,7 @@ def _print_item(item: Item) -> None:
 def cmd_install(args) -> int:
     assistants = [a for a in ("claude", "cursor") if getattr(args, a)]
     install(Path(args.target), provider=args.provider, force=args.force,
-            assistants=assistants or None, templates=False if args.no_templates else None)
+            assistants=assistants or None, templates=args.templates)
     return 0
 
 
@@ -352,10 +352,14 @@ def build_parser() -> argparse.ArgumentParser:
     host.add_argument("--provider", choices=["github", "gitlab", "azure"], help="default: from the target's remote")
     for h in ("github", "gitlab", "azure"):
         host.add_argument(f"--{h}", dest="provider", action="store_const", const=h, help=f"same as --provider {h}")
-    s.add_argument("--claude", action="store_true", help="workflows and MCP for Claude Code")
-    s.add_argument("--cursor", action="store_true", help="workflows and MCP for Cursor "
-                   "(neither flag: as last time, else both; naming one removes the other's files)")
-    s.add_argument("--no-templates", action="store_true", help="skip the host's issue and PR templates")
+    s.add_argument("--claude", action="store_true", help="workflows for Claude Code (.claude/)")
+    s.add_argument("--cursor", action="store_true", help="workflows for Cursor (.cursor/). "
+                   "Neither flag: as last time, else Claude Code only; naming one removes the other's files")
+    t = s.add_mutually_exclusive_group()
+    t.add_argument("--templates", dest="templates", action="store_const", const=True,
+                   help="add the host's issue and PR templates (.github/, .gitlab/, .azuredevops/)")
+    t.add_argument("--no-templates", dest="templates", action="store_const", const=False,
+                   help="remove them again (unchanged ones). Neither: as last time, else none")
     s.add_argument("--force", action="store_true", help="also overwrite team-owned files")
     s.set_defaults(func=cmd_install)
 

@@ -9,7 +9,6 @@ from pathlib import Path
 from tests.helpers import cli
 from tests.test_cli import CliCase, FakeProvider, story
 from aidlc_cli import mcp
-from aidlc_cli.install import _register_mcp
 
 
 def tool_index():
@@ -22,7 +21,7 @@ class Tools(unittest.TestCase):
         names = {t["name"] for t in tools}
         for expected in ("aidlc_board", "aidlc_claim", "aidlc_move", "aidlc_pr_create", "aidlc_pr_diff"):
             self.assertIn(expected, names)
-        for skipped in ("aidlc_install", "aidlc_setup", "aidlc_mcp"):
+        for skipped in ("aidlc_install", "aidlc_uninstall", "aidlc_setup", "aidlc_mcp"):
             self.assertNotIn(skipped, names)
 
     def test_schema_follows_the_parser(self):
@@ -92,17 +91,6 @@ class Protocol(unittest.TestCase):
         self.assertIn("tools", replies[0]["result"]["capabilities"])
         self.assertTrue(any(t["name"] == "aidlc_claim" for t in replies[1]["result"]["tools"]))
         self.assertEqual(replies[2]["error"]["code"], -32601)
-
-
-class Register(unittest.TestCase):
-    def test_keeps_other_servers_and_refreshes_ours(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            path = Path(tmp) / ".mcp.json"
-            path.write_text(json.dumps({"mcpServers": {"other": {"command": "x"}, "aidlc": {"command": "old"}}}))
-            _register_mcp(path, {"command": "python3", "args": ["a"]})
-            servers = json.loads(path.read_text())["mcpServers"]
-            self.assertEqual(servers["other"], {"command": "x"})
-            self.assertEqual(servers["aidlc"], {"command": "python3", "args": ["a"]})
 
 
 if __name__ == "__main__":

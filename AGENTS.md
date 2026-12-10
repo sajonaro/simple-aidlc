@@ -1,11 +1,11 @@
 # Working on aidlc
 
 For anyone, person or AI assistant, changing **aidlc itself**. Product repos
-get their own instructions from `templates/AGENTS.block.md`.
+get their own instructions from `templates/AGENTS.md` (installed as `.aidlc/AGENTS.md`).
 
 ## Map
 
-- `docs/`: everything for people (installed as `docs/aidlc/`)
+- `docs/`: everything for people (installed as `.aidlc/docs/`)
 - `skills/<name>/SKILL.md`: the workflows assistants follow
 - `lib/aidlc_cli/`: the CLI, host adapters (`providers/`), MCP server
   (`mcp.py`), `aidlc guide` (`guide.py`)
@@ -21,9 +21,9 @@ get their own instructions from `templates/AGENTS.block.md`.
 2. **Mechanics in code, judgement in skills.** `lib/` is deterministic and
    standard-library only. Skills call `.aidlc/bin/aidlc`, never `gh`, `glab` or
    `az`. A new host need is a CLI command plus a method on all three providers.
-3. **Skills use installed paths:** `.aidlc/bin/aidlc`, `docs/aidlc/process.md`,
-   `knowledge/`. Nothing assistant-specific.
-4. **Docs links stay inside `docs/`** (they must work from `docs/aidlc/`). A new
+3. **Skills use installed paths:** `.aidlc/bin/aidlc`, `.aidlc/docs/process.md`,
+   `.aidlc/knowledge/`. Nothing assistant-specific.
+4. **Docs links stay inside `docs/`** (they must work from `.aidlc/docs/`). A new
    guide also needs an entry in `guide.TOPICS`.
 5. **Diagrams are SVGs** in `docs/img/`, drawn with the dd skill (mauve). No
    ASCII diagrams.

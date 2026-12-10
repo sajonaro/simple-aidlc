@@ -17,8 +17,8 @@ spots.
 2. **AC by AC:** find the test or manual check that proves it, and read it:
    does it check the AC, or something nearby? Mark `covered`, `weak` (why) or
    `missing`.
-3. **Definition of Done** (`docs/aidlc/process.md`): CI status (ask if you
-   can't see it), unrelated changes, `knowledge/` and ADRs where needed.
+3. **Definition of Done** (`.aidlc/docs/process.md`): CI status (ask if you
+   can't see it), unrelated changes, `.aidlc/knowledge/` and ADRs where needed.
 4. **Knowledge lines, like code:** true (check the cited path), in the right
    file, short, not duplicated. If the review finds a mistake that a written
    rule would have prevented, say where that line belongs.

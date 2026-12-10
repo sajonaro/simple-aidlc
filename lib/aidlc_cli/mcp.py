@@ -18,7 +18,7 @@ PROTOCOL_VERSION = "2025-06-18"
 
 # Commands that are not tools: `install` runs from the framework repo, `setup` is a one-off
 # admin step a human should run, and `mcp` is this server.
-SKIP = {"install", "setup", "mcp"}
+SKIP = {"install", "uninstall", "setup", "mcp"}
 # Options that make no sense over MCP: `--body-file -` would read the server's own stdin.
 SKIP_OPTIONS = {"body_file", "help", "version"}
 READ_ONLY = {"guide", "doctor", "show", "list", "board", "overlap", "ref", "pr_find", "pr_view", "pr_diff"}
@@ -27,7 +27,7 @@ INSTRUCTIONS = (
     "aidlc moves work on the team's board (GitHub, GitLab or Azure DevOps) through the stages "
     "Inbox, Shaping, Todo, In Progress, In Review, Done. When someone is new, asks how aidlc works or "
     "what to do next, call aidlc_guide first (no topic gives an overview with this repo's state), then "
-    "follow the aidlc-guide workflow to teach them. Read docs/aidlc/process.md before shaping or "
+    "follow the aidlc-guide workflow to teach them. Read .aidlc/docs/process.md before shaping or "
     "building. Start coding only on a Todo item claimed with aidlc_claim. Use these tools rather than "
     "gh, glab or az. Text bodies are Markdown, given in the 'body' argument."
 )

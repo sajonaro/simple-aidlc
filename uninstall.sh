@@ -4,9 +4,9 @@
 #   curl -fsSL https://raw.githubusercontent.com/sajonaro/simple-aidlc/main/uninstall.sh | sh
 #   ... | sh -s -- [path]
 #
-# Removed: .aidlc/, docs/aidlc/, the aidlc skills and commands, the aidlc block in
-# AGENTS.md and the aidlc MCP server entries. knowledge/, inbox/ and the issue/PR
-# templates go only if unchanged since install. The board on your host is not touched.
+# Removed: .aidlc/ and aidlc's files in .claude/ and .cursor/ (and, for installs
+# before 0.8, at the repo root). The team's files (.aidlc/knowledge/, .aidlc/inbox/,
+# the issue/PR templates) go only if unchanged. The board on your host is not touched.
 #
 # It downloads the current aidlc, like install.sh (same AIDLC_REF, AIDLC_REPO,
 # AIDLC_SOURCE, GH_TOKEN), so it works whatever version the repo has.

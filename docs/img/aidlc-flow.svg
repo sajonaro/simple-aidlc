@@ -73,7 +73,7 @@
 
   <!-- PO nodes -->
   <rect x="172" y="104" width="144" height="72" rx="6" fill="#1e1e2e"/><rect x="172" y="104" width="144" height="72" rx="6" class="po"/>
-  <text x="244" y="134" class="name">Bring in requests</text><text x="244" y="152" class="sub">form · inbox/ upload</text>
+  <text x="244" y="134" class="name">Bring in requests</text><text x="244" y="152" class="sub">form · .aidlc/inbox/</text>
   <rect x="340" y="104" width="144" height="72" rx="6" fill="#1e1e2e"/><rect x="340" y="104" width="144" height="72" rx="6" class="po"/>
   <text x="412" y="134" class="name">Answer questions</text><text x="412" y="152" class="sub">items tagged needs-po</text>
   <rect x="508" y="104" width="144" height="72" rx="6" fill="#1e1e2e"/><rect x="508" y="104" width="144" height="72" rx="6" class="po"/>
