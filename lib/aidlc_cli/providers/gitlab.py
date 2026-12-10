@@ -1,7 +1,8 @@
 """GitLab: Issues + an issue Board whose lists are scoped labels `stage::<Stage>`.
 
-Scoped labels are exclusive, so adding `stage::Todo` removes `stage::Shaping`
-automatically: the stage cannot get out of sync. Uses `glab api` only.
+A stage move adds the new `stage::` label and removes the others in one request.
+Paid plans would drop the old one anyway (scoped labels); GitLab Free does not,
+so aidlc does it itself and works the same on every plan. Uses `glab api` only.
 """
 
 from __future__ import annotations
@@ -144,7 +145,9 @@ class GitLab(Provider):
 
     def set_stage(self, number: int, stage: str) -> None:
         stage = normalize_stage(stage)
-        self.api(f"{self.base}/issues/{number}", "PUT", add_labels=f"{STAGE_PREFIX}{stage}")
+        others = [f"{STAGE_PREFIX}{s}" for s in STAGES if s != stage]
+        self.api(f"{self.base}/issues/{number}", "PUT", add_labels=f"{STAGE_PREFIX}{stage}",
+                 remove_labels=",".join(others))
 
     # merge requests ------------------------------------------------------- #
     def _mr(self, d: dict) -> PullRequest:

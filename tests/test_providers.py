@@ -88,6 +88,8 @@ class GitLabAdapter(unittest.TestCase):
         self.assertEqual(call[:3], ["glab", "api", "projects/grp%2Fapp/issues/5"])
         self.assertIn("PUT", call)
         self.assertIn("add_labels=stage::In Progress", call)
+        # GitLab Free keeps old scoped labels, so the others go in the same request
+        self.assertIn("remove_labels=stage::Inbox,stage::Shaping,stage::Todo,stage::In Review,stage::Done", call)
 
     def test_assign_me_keeps_existing_assignees(self):
         shell = patch_run(self, FakeShell()
