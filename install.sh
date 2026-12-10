@@ -1,21 +1,9 @@
 #!/bin/sh
 # Install or upgrade aidlc in the current git repo. Needs Docker, and curl or wget.
-#
-#   curl -fsSLO https://raw.githubusercontent.com/sajonaro/simple-aidlc/main/install.sh
-#   sh install.sh --ai-harness claude --source-control gitlab
-#
-# Options (all optional):
-#   --ai-harness claude|cursor        the AI assistant; repeat for both (default: claude)
-#   --source-control github|gitlab|ado   where the board lives (default: from 'origin')
-#   --templates | --no-templates      the host's issue and PR templates (default: none)
-#   --force                           also overwrite the team's files
-#   [path]                            the repo to install into (default: here)
-# An upgrade without options keeps the last choice. Downloaded into a repo like
-# above, this file deletes itself when done. Piping works too:
-#   curl -fsSL .../install.sh | sh -s -- --ai-harness claude
+# Usage and examples: `sh install.sh --help` (the text is in usage() below).
 #
 # Environment:
-#   AIDLC_REF=v0.11.0   install a tag or branch (default: main)
+#   AIDLC_REF=v0.11.1   install a tag or branch (default: main)
 #   GH_TOKEN=...       needed while the aidlc repo is private
 #   AIDLC_REPO=o/r     install from a fork
 #   AIDLC_SOURCE=dir   install from a local checkout (no download)
@@ -25,12 +13,37 @@
 
 set -eu
 
+usage() {
+  cat <<'EOF'
+Install aidlc into this git repo (run it in the repo's root; needs Docker).
+
+  sh install.sh [--ai-harness NAME] [--source-control HOST]
+
+  --ai-harness       claude, cursor, or claude,cursor     default: claude
+  --source-control   github, gitlab, or ado (Azure DevOps)
+                     default: read from your git remote
+
+Examples:
+  sh install.sh                                      Claude Code, host from your remote
+  sh install.sh --ai-harness cursor                  Cursor
+  sh install.sh --ai-harness claude,cursor           both
+  sh install.sh --source-control ado                 Azure DevOps
+
+To upgrade, download and run it again: it remembers your choices. More (issue
+templates, another folder): .aidlc/docs/reference.md after installing.
+EOF
+}
+
 main() {
   repo=${AIDLC_REPO:-sajonaro/simple-aidlc}
   ref=${AIDLC_REF:-main}
 
   say() { printf 'aidlc: %s\n' "$*" >&2; }
   die() { say "$*"; exit 1; }
+
+  for a in "$@"; do
+    case "$a" in -h|--help) usage; exit 0 ;; esac
+  done
 
   if [ -z "${AIDLC_NATIVE:-}" ]; then
     command -v docker >/dev/null 2>&1 || die "Docker is required: https://docs.docker.com/get-docker/"

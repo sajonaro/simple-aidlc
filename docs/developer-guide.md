@@ -4,7 +4,7 @@
 
 ```bash
 curl -fsSLO https://raw.githubusercontent.com/sajonaro/simple-aidlc/main/install.sh
-sh install.sh --ai-harness claude         # Cursor: --ai-harness cursor
+sh install.sh                 # add your team's knobs, e.g. --ai-harness cursor
 .aidlc/bin/aidlc setup
 ```
 

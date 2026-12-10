@@ -12,13 +12,26 @@ In the root of your product repo:
 
 ```bash
 curl -fsSLO https://raw.githubusercontent.com/sajonaro/simple-aidlc/main/install.sh
-sh install.sh --ai-harness claude --source-control gitlab
+sh install.sh
 ```
 
-`--ai-harness`: `claude` or `cursor` (give it twice for both). `--source-control`:
-`github`, `gitlab` or `ado` (Azure DevOps); left out, it's read from your git
-remote. The script deletes itself when done. Want the host's issue and PR templates for the PO? Add `--templates`.
-All options and what goes where: [reference.md](reference.md#settings).
+Two knobs, both optional:
+
+| Knob | Values | Default |
+|---|---|---|
+| `--ai-harness` | `claude`, `cursor`, `claude,cursor` | `claude` |
+| `--source-control` | `github`, `gitlab`, `ado` (Azure DevOps) | read from your git remote |
+
+```bash
+sh install.sh --ai-harness cursor                            # Cursor
+sh install.sh --ai-harness claude,cursor                     # both
+sh install.sh --source-control ado                           # Azure DevOps
+sh install.sh --ai-harness cursor --source-control github    # both knobs
+```
+
+`sh install.sh --help` shows the same. The script deletes itself when done;
+download it again to upgrade, and it remembers your knobs. For the PO's issue
+and PR templates add `--templates`; everything else: [reference.md](reference.md#settings).
 
 Your project's content goes into `docs/knowledge/` and `docs/inbox/`: commit
 them. Everything else is a dot-file that never enters git: aidlc's tooling in

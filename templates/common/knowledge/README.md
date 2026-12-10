@@ -6,7 +6,7 @@
 >
 > ```bash
 > curl -fsSLO https://raw.githubusercontent.com/sajonaro/simple-aidlc/main/install.sh
-> sh install.sh --ai-harness claude         # Cursor: --ai-harness cursor
+> sh install.sh               # Cursor: sh install.sh --ai-harness cursor
 > .aidlc/bin/aidlc setup                    # finds the team's board
 > ```
 

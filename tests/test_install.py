@@ -202,11 +202,14 @@ class Install(unittest.TestCase):
     def test_cli_flags(self):
         from aidlc_cli.cli import build_parser
         parse = build_parser().parse_args
-        a = parse(["install", ".", "--ai-harness", "claude", "--ai-harness", "cursor",
-                   "--source-control", "ado", "--templates"])
-        self.assertEqual((a.assistants, a.provider, a.templates), (["claude", "cursor"], "azure", True))
+        a = parse(["install", ".", "--ai-harness", "claude,cursor", "--source-control", "ado", "--templates"])
+        self.assertEqual((a.assistants, a.provider, a.templates), ([["claude", "cursor"]], "azure", True))
+        a = parse(["install", ".", "--ai-harness", "cursor", "--ai-harness", "Claude"])
+        self.assertEqual(a.assistants, [["cursor"], ["claude"]])
         a = parse(["install", ".", "--claude", "--gitlab", "--no-templates"])     # older spellings
         self.assertEqual((a.assistants, a.provider, a.templates), (["claude"], "gitlab", False))
+        with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+            parse(["install", ".", "--ai-harness", "vim"])
         a = parse(["install", "."])
         self.assertEqual((a.assistants, a.provider, a.templates), (None, None, None))
         with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):

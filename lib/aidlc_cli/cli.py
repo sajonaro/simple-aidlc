@@ -67,9 +67,21 @@ def _source_control(value: str) -> str:
         raise argparse.ArgumentTypeError(f"'{value}': choose github, gitlab or ado") from None
 
 
+HARNESSES = ("claude", "cursor")
+
+
+def _harnesses(value: str) -> list[str]:
+    names = [v.strip().lower() for v in value.split(",") if v.strip()]
+    bad = [n for n in names if n not in HARNESSES]
+    if bad or not names:
+        raise argparse.ArgumentTypeError(f"'{value}': choose claude, cursor or claude,cursor")
+    return names
+
+
 def cmd_install(args) -> int:
+    assistants = [a for group in (args.assistants or []) for a in (group if isinstance(group, list) else [group])]
     install(Path(args.target), provider=args.provider, force=args.force,
-            assistants=args.assistants, templates=args.templates)
+            assistants=assistants or None, templates=args.templates)
     return 0
 
 
@@ -357,8 +369,9 @@ def build_parser() -> argparse.ArgumentParser:
 
     s = sub.add_parser("install", help="install or upgrade the process in a project repo")
     s.add_argument("target")
-    s.add_argument("--ai-harness", dest="assistants", action="append", choices=["claude", "cursor"],
-                   help="the AI assistant to set up: claude or cursor; repeat for both (default: as last "
+    s.add_argument("--ai-harness", dest="assistants", action="append", type=_harnesses,
+                   metavar="claude|cursor|claude,cursor",
+                   help="the AI assistant(s) to set up: claude, cursor, or claude,cursor (default: as last "
                         "time, else claude). Naming one removes the other's aidlc files")
     s.add_argument("--source-control", dest="provider", type=_source_control, metavar="{github,gitlab,ado}",
                    help="where the board lives (default: read from the repo's 'origin' remote)")

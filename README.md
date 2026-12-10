@@ -13,14 +13,21 @@ You need Docker. In the root of your repo:
 
 ```bash
 curl -fsSLO https://raw.githubusercontent.com/sajonaro/simple-aidlc/main/install.sh
-sh install.sh --ai-harness claude --source-control gitlab
+sh install.sh
 ```
 
-`--ai-harness`: `claude` or `cursor`. `--source-control`: `github`, `gitlab`
-or `ado` (Azure DevOps). Your product's memory goes
-into `docs/knowledge/` and `docs/inbox/`; aidlc's tooling into `.aidlc/` and
-`.claude/`, which never enter git. Nothing else at the root of your repo, and no
-committed file changes. More: [setup.md](docs/setup.md#1-install).
+Two knobs, both optional:
+
+| Knob | Values | Default |
+|---|---|---|
+| `--ai-harness` | `claude`, `cursor`, `claude,cursor` | `claude` |
+| `--source-control` | `github`, `gitlab`, `ado` (Azure DevOps) | read from your git remote |
+
+For example `sh install.sh --ai-harness cursor --source-control github`. More
+examples: `sh install.sh --help` or [setup.md](docs/setup.md#1-install).
+
+Your product's memory goes into `docs/knowledge/` and `docs/inbox/`; aidlc's
+tooling into `.aidlc/` and `.claude/`, which never enter git.
 
 Then open the repo in your AI assistant and say **"teach me aidlc"**.
 
