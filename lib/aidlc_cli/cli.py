@@ -101,7 +101,7 @@ def cmd_setup(args) -> int:
             detected = {"provider": None}
         provider = args.provider or detected.get("provider")
         if not provider:
-            raise AidlcError("cannot tell the host from the 'origin' remote; pass --provider github|gitlab|azure")
+            raise AidlcError("cannot tell the host from the 'origin' remote; pass --source-control github|gitlab|ado")
         cfg = {**{k: v for k, v in detected.items() if v}, **cfg, "provider": provider}
     for key in ("owner", "host", "org", "project", "repo"):
         value = getattr(args, key, None)
@@ -423,7 +423,9 @@ def build_parser() -> argparse.ArgumentParser:
     s.set_defaults(func=cmd_uninstall)
 
     s = sub.add_parser("setup", help="connect to the host: labels, board, config")
-    s.add_argument("--provider", choices=["github", "gitlab", "azure"])
+    s.add_argument("--source-control", dest="provider", type=_source_control, metavar="{github,gitlab,ado}",
+                   help="where the board lives (default: read from the repo's 'origin' remote)")
+    s.add_argument("--provider", type=_source_control, help=argparse.SUPPRESS)   # older spelling
     s.add_argument("--owner", help="GitHub: user or org that owns the project board")
     s.add_argument("--project", help="GitHub: existing project number · Azure: project name")
     s.add_argument("--title", help="GitHub: title for a new project board")

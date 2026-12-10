@@ -214,6 +214,8 @@ class Install(unittest.TestCase):
         self.assertEqual((a.assistants, a.provider, a.templates), (None, None, None))
         with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
             parse(["install", ".", "--source-control", "svn"])
+        self.assertEqual(parse(["setup", "--source-control", "ado"]).provider, "azure")   # same knob as install
+        self.assertEqual(parse(["setup", "--provider", "gitlab"]).provider, "gitlab")     # older spelling
 
     def test_launcher_reads_the_host_from_the_options(self):
         script = (ROOT / "bin/aidlc").read_text()

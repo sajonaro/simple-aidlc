@@ -205,7 +205,7 @@ class GitLabErrors(unittest.TestCase):
         core.repo_root = lambda: tmp
         self.addCleanup(setattr, core, "repo_root", original)
         shell = patch_run(self, FakeShell().on(["glab", "api", "user"], self.UNAUTHORIZED))
-        code, out, err = call("setup", "--provider", "gitlab", "--repo", "grp/app")
+        code, out, err = call("setup", "--source-control", "gitlab", "--repo", "grp/app")
         self.assertNotEqual(code, 0)
         self.assertIn("glab auth login", out + err)
         self.assertFalse([c for c in shell.calls if "POST" in c])
