@@ -46,7 +46,7 @@ class Install(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             t = repo(tmp)
             quiet(install, t, provider="gitlab")
-            self.assertEqual(top(t), [".aidlc", ".claude", "docs"])
+            self.assertEqual(top(t), [".aidlc", ".claude", ".gitignore", "docs"])
             for rel in AIDLC + [".claude/skills/aidlc-build/SKILL.md"]:
                 self.assertTrue((t / rel).is_file(), rel)
             self.assertEqual((t / ".claude/CLAUDE.md").read_text(), "@../.aidlc/AGENTS.md\n")
@@ -68,6 +68,8 @@ class Install(unittest.TestCase):
             self.assertIn(".aidlc/installed.json", files)
             self.assertIn("docs/knowledge/glossary.md", files)
             self.assertIn(".claude/settings.json", files)
+            self.assertIn(".gitignore", files)
+            self.assertFalse([f for f in files if f.endswith(".gitignore") and f != ".gitignore"])
             for f in files:
                 self.assertFalse(f.startswith((".aidlc/lib", ".aidlc/skills", ".aidlc/docs", ".claude/skills/aidlc",
                                                ".cursor/commands/aidlc", ".cursor/rules/aidlc")), f)
@@ -91,11 +93,29 @@ class Install(unittest.TestCase):
                              (ROOT / "templates/common/inbox/README.md").read_bytes())
             self.assertFalse((t / ".aidlc/knowledge").exists())
 
+    def test_gitignore_section_keeps_the_rest(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            t = repo(tmp)
+            (t / ".gitignore").write_text("node_modules/\n")
+            (t / ".aidlc").mkdir()
+            (t / ".aidlc/.gitignore").write_text("*\n")                      # as 0.9.0 left it
+            (t / ".claude/skills").mkdir(parents=True)
+            (t / ".claude/skills/.gitignore").write_text("aidlc-*/\n")
+            quiet(install, t, provider="gitlab")
+            quiet(install, t, provider="gitlab")
+            text = (t / ".gitignore").read_text()
+            self.assertTrue(text.startswith("node_modules/\n\n# aidlc:start"))
+            self.assertEqual(text.count("# aidlc:start"), 1)
+            self.assertFalse((t / ".aidlc/.gitignore").exists())
+            self.assertFalse((t / ".claude/skills/.gitignore").exists())
+            quiet(uninstall, t)
+            self.assertEqual((t / ".gitignore").read_text(), "node_modules/\n")
+
     def test_cursor_only(self):
         with tempfile.TemporaryDirectory() as tmp:
             t = repo(tmp)
             quiet(install, t, provider="github", assistants=["cursor"])
-            self.assertEqual(top(t), [".aidlc", ".cursor", "docs"])
+            self.assertEqual(top(t), [".aidlc", ".cursor", ".gitignore", "docs"])
             self.assertFalse((t / ".cursor/commands/aidlc-review.md").read_text().startswith("---"))
             self.assertIn("alwaysApply: true", (t / ".cursor/rules/aidlc.mdc").read_text())
 
@@ -151,7 +171,7 @@ class Install(unittest.TestCase):
             self.assertEqual((t / "AGENTS.md").read_text(), "# Product rules\n\nUse tabs.\n")
             self.assertEqual((t / "CLAUDE.md").read_text(), "@AGENTS.md\n\nBe terse.\n")
             self.assertEqual(json.loads((t / ".mcp.json").read_text()), {"mcpServers": {"other": {"command": "x"}}})
-            self.assertEqual(top(t), [".aidlc", ".claude", ".mcp.json", "AGENTS.md", "CLAUDE.md", "docs"])
+            self.assertEqual(top(t), [".aidlc", ".claude", ".gitignore", ".mcp.json", "AGENTS.md", "CLAUDE.md", "docs"])
             self.assertFalse((t / ".aidlc/installed.json").read_text().count('"cursor"'))
 
     def test_old_install_with_nothing_of_the_teams_leaves_no_root_files(self):
@@ -160,7 +180,7 @@ class Install(unittest.TestCase):
             quiet(install, t, provider="gitlab")
             legacy(t, agents_extra="", claude_extra="")
             quiet(install, t, provider="gitlab")
-            self.assertEqual(top(t), [".aidlc", ".claude", "docs"])
+            self.assertEqual(top(t), [".aidlc", ".claude", ".gitignore", "docs"])
 
     def test_one_line_installer_piped_into_sh(self):
         # Like `curl ... | sh`: the script arrives on stdin. Local source, no Docker.
@@ -170,7 +190,7 @@ class Install(unittest.TestCase):
             subprocess.run(["sh", "-s", "--", "--claude", "--gitlab", "--templates"],
                            input=(ROOT / "install.sh").read_text(),
                            cwd=tmp, env=env, capture_output=True, text=True, check=True)
-            self.assertEqual(top(Path(tmp)), [".aidlc", ".claude", ".gitlab", "docs"])
+            self.assertEqual(top(Path(tmp)), [".aidlc", ".claude", ".gitignore", ".gitlab", "docs"])
 
     def test_installed_launcher_runs_natively(self):
         # The Docker path is checked by hand (see README); AIDLC_NATIVE=1 skips Docker.
@@ -199,9 +219,9 @@ def legacy(t: Path, agents_extra: str = "", claude_extra: str = "Be terse.\n") -
     (t / "docs/inbox").rename(t / "inbox")
     (a / "docs").rename(t / "docs/aidlc")
     (a / "AGENTS.md").unlink()
-    (a / ".gitignore").unlink()
+    (t / ".gitignore").unlink()
     (a / "installed.json").write_text(json.dumps({"assistants": ["claude", "cursor"], "templates": True}))
-    for rel in (".claude/CLAUDE.md", ".claude/settings.json", ".claude/skills/.gitignore"):
+    for rel in (".claude/CLAUDE.md", ".claude/settings.json"):
         (t / rel).unlink()
     block = f"{core.AGENTS_START}\nrules\n{core.AGENTS_END}\n"
     (t / "AGENTS.md").write_text(agents_extra + block)

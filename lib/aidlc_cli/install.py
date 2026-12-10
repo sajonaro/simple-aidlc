@@ -1,7 +1,8 @@
 """Install, upgrade and uninstall aidlc in a project repo.
 
-aidlc's tooling lives in .aidlc/ and stays out of git (its own .gitignore keeps only
-the board settings and the install choices): each developer installs after cloning.
+aidlc's tooling lives in .aidlc/ and stays out of git (a marked section in the repo's
+.gitignore keeps only the board settings and the install choices): each developer
+installs after cloning.
 The project's content is the team's and is committed: docs/knowledge/ and docs/inbox/.
 Outside those go only the files a tool reads at a fixed path: Claude Code's skills,
 one import line in .claude/CLAUDE.md and permission rules in .claude/settings.json;
@@ -26,17 +27,21 @@ MANIFEST = ".aidlc/installed.json"
 ASSISTANTS = ("claude", "cursor")
 HOSTS = ("github", "gitlab", "azure")
 TEAM_DIRS = ("knowledge", "inbox")          # the team's, under docs/ (before 0.9: .aidlc/ or root)
-AIDLC_GITIGNORE = """# aidlc's own files are not committed: each developer runs the aidlc installer
-# after cloning (see docs/knowledge/README.md). Committed: the board settings and
-# the install choices.
-*
-!.gitignore
-!config.json
-!installed.json
+GITIGNORE_START = "# aidlc:start"
+GITIGNORE_END = "# aidlc:end"
+GITIGNORE_BLOCK = f"""{GITIGNORE_START}: aidlc's tooling, not committed; each developer runs the aidlc
+# installer after cloning (see docs/knowledge/README.md)
+.aidlc/*
+!.aidlc/config.json
+!.aidlc/installed.json
+.claude/skills/aidlc-*/
+.cursor/commands/aidlc-*.md
+.cursor/rules/aidlc.mdc
+{GITIGNORE_END}
 """
-# The workflow copies the installer writes for each assistant: git-ignored, next to them.
-IGNORED = {"claude": [(".claude/skills/.gitignore", "aidlc-*/")],
-           "cursor": [(".cursor/commands/.gitignore", "aidlc-*.md"), (".cursor/rules/.gitignore", "aidlc.mdc")]}
+# 0.9.0 wrote these instead: removed on upgrade.
+OLD_GITIGNORES = [(".aidlc/.gitignore", None), (".claude/skills/.gitignore", "aidlc-*/"),
+                  (".cursor/commands/.gitignore", "aidlc-*.md"), (".cursor/rules/.gitignore", "aidlc.mdc")]
 CLAUDE_MEMORY = ".claude/CLAUDE.md"          # Claude Code reads it like ./CLAUDE.md
 CLAUDE_IMPORT = "@../.aidlc/AGENTS.md"       # imports resolve from the importing file
 CLAUDE_SETTINGS = ".claude/settings.json"     # shared with the team: committed
@@ -142,6 +147,38 @@ def _set_permissions(path: Path, present: bool) -> str | None:
     return None
 
 
+def _set_gitignore(path: Path, present: bool) -> str | None:
+    """Put aidlc's marked section into the repo's .gitignore (refreshed in place), or take
+    it out (deleting a file left empty). Everything else in the file stays."""
+    text = path.read_text() if path.exists() else ""
+    start, end = text.find(GITIGNORE_START), text.find(GITIGNORE_END)
+    if start != -1 and end > start:
+        end = text.find("\n", end) + 1 or len(text)
+        rest = text[:start] + text[end:]
+    else:
+        rest = text
+    if present:
+        new = rest.rstrip("\n") + ("\n\n" if rest.strip() else "") + GITIGNORE_BLOCK
+    else:
+        new = rest.rstrip("\n") + "\n" if rest.strip() else ""
+    if new == text:
+        return None
+    if new:
+        path.write_text(new)
+        return "updated"
+    path.unlink()
+    return "removed"
+
+
+def _remove_old_gitignores(target: Path) -> None:
+    for rel, line in OLD_GITIGNORES:
+        path = target / rel
+        if line is None:
+            _remove(path)
+        else:
+            _set_line(path, line, present=False)
+
+
 def _template_files(base: Path) -> dict[str, Path]:
     return {p.relative_to(base).as_posix(): p for p in sorted(base.rglob("*")) if p.is_file()}
 
@@ -182,8 +219,6 @@ def _add_assistant(target: Path, assistant: str, skills: list[Path], report: lis
             text = strip_frontmatter(text)
         d.parent.mkdir(parents=True, exist_ok=True)
         d.write_text(text)
-    for rel, line in IGNORED[assistant]:
-        _set_line(target / rel, line, present=True)
     if assistant == "claude":
         _set_line(target / CLAUDE_MEMORY, CLAUDE_IMPORT, present=True)
         _set_permissions(target / CLAUDE_SETTINGS, present=True)
@@ -205,9 +240,6 @@ def _drop_assistant(target: Path, assistant: str, skill_names: list[str], report
             gone.append(CLAUDE_SETTINGS)
     elif _remove(target / CURSOR_RULE):
         gone.append(CURSOR_RULE)
-    for rel, line in IGNORED[assistant]:
-        if _set_line(target / rel, line, present=False):
-            gone.append(rel)
     if gone:
         report.append(f"  removed  aidlc's {assistant} files ({len(gone)})")
     _prune_empty_dirs(target, gone)
@@ -338,8 +370,10 @@ def install(target: Path, provider: str | None = None, force: bool = False,
         shutil.copyfile(skill / "SKILL.md", aidlc / "skills" / skill.name / "SKILL.md")
     shutil.copyfile(src / "templates/AGENTS.md", aidlc / "AGENTS.md")
     (aidlc / "VERSION").write_text(VERSION + "\n")
-    (aidlc / ".gitignore").write_text(AIDLC_GITIGNORE)
+    _remove_old_gitignores(target)
     report.append("  updated  .aidlc/ (code, docs, workflows, AGENTS.md; not committed)")
+    if _set_gitignore(target / ".gitignore", present=True):
+        report.append("  updated  .gitignore (aidlc section: keeps aidlc's tooling out of git)")
 
     # The team's files: created once, then theirs. Still untouched since install (same
     # hash), they follow the template; --force replaces them anyway.
@@ -423,8 +457,12 @@ def uninstall(target: Path) -> list[str]:
     _remove_unchanged(target, {r: p for r, p in candidates.items() if (target / r).exists()},
                       team_files, report)
 
+    _remove_old_gitignores(target)
     _remove(target / ".aidlc")
     report.append("  removed  .aidlc/")
+    done = _set_gitignore(target / ".gitignore", present=False)
+    if done:
+        report.append(f"  {done:<8} .gitignore" + (" (aidlc section removed)" if done == "updated" else ""))
 
     print(f"aidlc removed from {target}")
     print("\n".join(report))
