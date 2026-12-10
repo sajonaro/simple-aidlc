@@ -74,16 +74,16 @@ def _state() -> list[str]:
                      "`.aidlc/bin/aidlc doctor` prints the fix if it is missing")
     else:
         lines.append("- board NOT connected yet: someone runs `.aidlc/bin/aidlc setup` once (topic `setup`)")
-    arch = root / ".aidlc/knowledge/architecture.md"
+    arch = root / "docs/knowledge/architecture.md"
     if arch.is_file():
         text = arch.read_text()
         if "Surveyed:" in text and "<commit sha>" not in text:
-            lines.append("- .aidlc/knowledge/ was drafted from the code (aidlc-adopt ran)")
+            lines.append("- docs/knowledge/ was drafted from the code (aidlc-adopt ran)")
         elif "<Main components" in text:
-            lines.append("- .aidlc/knowledge/ is still the empty template: for an existing codebase run the "
+            lines.append("- docs/knowledge/ is still the empty template: for an existing codebase run the "
                          "aidlc-adopt workflow, for a new one fill in product.md and glossary.md")
         else:
-            lines.append("- .aidlc/knowledge/ has content")
+            lines.append("- docs/knowledge/ has content")
     return lines
 
 
@@ -94,8 +94,8 @@ def overview() -> str:
 
 aidlc keeps a team (each person with their own AI assistant) working as one
 project. Work items live on the host's board and move through six stages:
-**{' → '.join(STAGES)}**. Product knowledge lives in `.aidlc/knowledge/` (start
-from `.aidlc/knowledge/README.md`). The PO works only in the browser.
+**{' → '.join(STAGES)}**. Product knowledge lives in `docs/knowledge/` (start
+from `docs/knowledge/README.md`). The PO works only in the browser.
 
 ## Who does what
 - **Product Owner:** brings requests, answers `needs-po` questions, orders

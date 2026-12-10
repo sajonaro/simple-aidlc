@@ -22,7 +22,7 @@ get their own instructions from `templates/AGENTS.md` (installed as `.aidlc/AGEN
    standard-library only. Skills call `.aidlc/bin/aidlc`, never `gh`, `glab` or
    `az`. A new host need is a CLI command plus a method on all three providers.
 3. **Skills use installed paths:** `.aidlc/bin/aidlc`, `.aidlc/docs/process.md`,
-   `.aidlc/knowledge/`. Nothing assistant-specific.
+   `docs/knowledge/`. Nothing assistant-specific.
 4. **Docs links stay inside `docs/`** (they must work from `.aidlc/docs/`). A new
    guide also needs an entry in `guide.TOPICS`.
 5. **Diagrams are SVGs** in `docs/img/`, drawn with the dd skill (mauve). No

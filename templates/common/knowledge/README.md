@@ -1,5 +1,10 @@
 # Knowledge base
 
+> This repo works with [aidlc](https://github.com/sajonaro/simple-aidlc). Its
+> tooling (`.aidlc/`) is not in git: after cloning, developers run once, in the
+> repo root:
+> `curl -fsSL https://raw.githubusercontent.com/sajonaro/simple-aidlc/main/install.sh | sh`
+
 The product's memory. **Read this index, then only the sections a task needs.**
 Update it in the same PR as the code that changes it.
 

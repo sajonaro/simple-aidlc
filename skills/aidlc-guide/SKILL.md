@@ -23,15 +23,15 @@ one real action.
 3. **Read their topic yourself** (`aidlc guide po`, `developer` or `setup`;
    `process` for the rules). Don't paste it at them.
 4. **Teach in three short rounds,** checking for questions after each:
-   - **The idea:** one board, six stages, `.aidlc/knowledge/` as the product's memory,
+   - **The idea:** one board, six stages, `docs/knowledge/` as the product's memory,
      AI drafts and people decide.
    - **Their loop:** PO: bring work in, answer `needs-po`, order Todo, accept.
      Developer: pick from Todo, plan, build, PR, using the workflows.
      Reviewer: AC by AC, then the Definition of Done. Setup: install, setup,
-     doctor, then adopt or fill in `.aidlc/knowledge/`.
+     doctor, then adopt or fill in `docs/knowledge/`.
    - **The rules that bite:** no item no work; one owner, one branch, one PR;
      scope changes go through the PO; knowledge changes in the same PR.
-5. **Fix gaps first:** board not connected → setup; `.aidlc/knowledge/` empty in a repo
+5. **Fix gaps first:** board not connected → setup; `docs/knowledge/` empty in a repo
    with code → offer `aidlc-adopt` (nothing changes until they confirm);
    `doctor` fails → run its `fix` line together.
 6. **One real step together.** Developer: `aidlc board`, the top Todo item,

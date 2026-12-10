@@ -31,4 +31,4 @@ body:
     id: context
     attributes:
       label: Context
-      value: "Epic: # · Source: # · Knowledge: .aidlc/knowledge/"
+      value: "Epic: # · Source: # · Knowledge: docs/knowledge/"

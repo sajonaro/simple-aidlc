@@ -3,7 +3,7 @@
 The rules everyone shares. If a workflow and this page disagree, this page wins.
 
 Several people, each with an AI assistant, build one product: one board
-everyone sees, one `.aidlc/knowledge/` folder as the product's memory, and one way to
+everyone sees, one `docs/knowledge/` folder as the product's memory, and one way to
 move work. AI drafts; a named person makes every decision.
 
 ![How work moves: the PO and the team hand work across six board stages, with Definition of Ready and Definition of Done as gates](img/aidlc-flow.svg)
@@ -44,29 +44,29 @@ and **`blocked`** (can't move; the comment says why).
 | `bug` | something that doesn't work as agreed; handled like a story | ≤ 1 day |
 
 Stories and bugs carry `area:<name>` labels (`area:billing`). Areas map to
-folders in `.aidlc/knowledge/architecture.md`, and warn two people working in the same
+folders in `docs/knowledge/architecture.md`, and warn two people working in the same
 place.
 
 ## Definition of Ready (story, task, bug)
 
 - [ ] Title says what the user gets, not what the code does.
-- [ ] "As a… I want… so that…" names a real actor from `.aidlc/knowledge/product.md`.
+- [ ] "As a… I want… so that…" names a real actor from `docs/knowledge/product.md`.
 - [ ] Acceptance criteria numbered `AC1…ACn`, each testable (Given / When /
       Then) and observable without reading the code.
 - [ ] Out of scope is written down.
 - [ ] No open questions: nothing labelled `needs-po`.
 - [ ] At least one `area:*` label. Dependencies are linked.
 - [ ] Small: fits in 1–3 days, otherwise split.
-- [ ] Words match `.aidlc/knowledge/glossary.md`; new terms were added there.
+- [ ] Words match `docs/knowledge/glossary.md`; new terms were added there.
 
 ## Definition of Done
 
 - [ ] Every AC has a test or a written manual check, named `AC1…` in the PR.
 - [ ] CI is green. No unrelated changes in the diff.
-- [ ] `.aidlc/knowledge/` updated if behaviour, rules or terms changed; an ADR exists
+- [ ] `docs/knowledge/` updated if behaviour, rules or terms changed; an ADR exists
       for any decision someone will ask "why?" about later.
 - [ ] Anything the builder had to work out that was not written down is now in
-      `.aidlc/knowledge/`, in a line or two with a path.
+      `docs/knowledge/`, in a line or two with a path.
 - [ ] Reviewed by a person who did not write it.
 - [ ] The PO accepted it, for work users will notice.
 

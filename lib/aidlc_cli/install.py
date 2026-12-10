@@ -1,9 +1,12 @@
 """Install, upgrade and uninstall aidlc in a project repo.
 
-Everything lives in .aidlc/. Outside it go only the files a tool reads at a fixed
-path: Claude Code's skills and one import line in .claude/CLAUDE.md, Cursor's
-commands and rule (each only for the assistants chosen), and the host's issue and
-PR templates (only with --templates).
+aidlc's tooling lives in .aidlc/ and stays out of git (its own .gitignore keeps only
+the board settings and the install choices): each developer installs after cloning.
+The project's content is the team's and is committed: docs/knowledge/ and docs/inbox/.
+Outside those go only the files a tool reads at a fixed path: Claude Code's skills,
+one import line in .claude/CLAUDE.md and permission rules in .claude/settings.json;
+Cursor's commands and rule (each only for the assistants chosen); the host's issue and
+PR templates (only with --templates). The generated workflow copies are git-ignored too.
 """
 
 from __future__ import annotations
@@ -22,7 +25,18 @@ FRAMEWORK_ROOT = Path(__file__).resolve().parents[2]
 MANIFEST = ".aidlc/installed.json"
 ASSISTANTS = ("claude", "cursor")
 HOSTS = ("github", "gitlab", "azure")
-TEAM_DIRS = ("knowledge", "inbox")          # under .aidlc/: the team's; the rest is aidlc's
+TEAM_DIRS = ("knowledge", "inbox")          # the team's, under docs/ (before 0.9: .aidlc/ or root)
+AIDLC_GITIGNORE = """# aidlc's own files are not committed: each developer runs the aidlc installer
+# after cloning (see docs/knowledge/README.md). Committed: the board settings and
+# the install choices.
+*
+!.gitignore
+!config.json
+!installed.json
+"""
+# The workflow copies the installer writes for each assistant: git-ignored, next to them.
+IGNORED = {"claude": [(".claude/skills/.gitignore", "aidlc-*/")],
+           "cursor": [(".cursor/commands/.gitignore", "aidlc-*.md"), (".cursor/rules/.gitignore", "aidlc.mdc")]}
 CLAUDE_MEMORY = ".claude/CLAUDE.md"          # Claude Code reads it like ./CLAUDE.md
 CLAUDE_IMPORT = "@../.aidlc/AGENTS.md"       # imports resolve from the importing file
 CLAUDE_SETTINGS = ".claude/settings.json"     # shared with the team: committed
@@ -76,8 +90,8 @@ def _prune_empty_dirs(target: Path, rels: list[str]) -> None:
             d = d.parent
 
 
-def _set_import(path: Path, line: str, present: bool) -> str | None:
-    """Put `line` first in a memory file, or take it out (deleting a file left empty)."""
+def _set_line(path: Path, line: str, present: bool) -> str | None:
+    """Put `line` first in a file, or take it out (deleting a file left empty)."""
     text = path.read_text() if path.exists() else ""
     lines = text.splitlines(keepends=True)
     has = any(ln.strip() == line for ln in lines)
@@ -168,8 +182,10 @@ def _add_assistant(target: Path, assistant: str, skills: list[Path], report: lis
             text = strip_frontmatter(text)
         d.parent.mkdir(parents=True, exist_ok=True)
         d.write_text(text)
+    for rel, line in IGNORED[assistant]:
+        _set_line(target / rel, line, present=True)
     if assistant == "claude":
-        _set_import(target / CLAUDE_MEMORY, CLAUDE_IMPORT, present=True)
+        _set_line(target / CLAUDE_MEMORY, CLAUDE_IMPORT, present=True)
         _set_permissions(target / CLAUDE_SETTINGS, present=True)
         report.append(f"  updated  .claude/ (skills/aidlc-*, {CLAUDE_MEMORY} imports .aidlc/AGENTS.md,"
                       f" {CLAUDE_SETTINGS} lets Claude run .aidlc/bin/aidlc)")
@@ -183,12 +199,15 @@ def _add_assistant(target: Path, assistant: str, skills: list[Path], report: lis
 def _drop_assistant(target: Path, assistant: str, skill_names: list[str], report: list[str]) -> None:
     gone = [SKILL_HOMES[assistant].format(n) for n in skill_names if _remove(target / SKILL_HOMES[assistant].format(n))]
     if assistant == "claude":
-        if _set_import(target / CLAUDE_MEMORY, CLAUDE_IMPORT, present=False):
+        if _set_line(target / CLAUDE_MEMORY, CLAUDE_IMPORT, present=False):
             gone.append(CLAUDE_MEMORY)
         if _set_permissions(target / CLAUDE_SETTINGS, present=False):
             gone.append(CLAUDE_SETTINGS)
     elif _remove(target / CURSOR_RULE):
         gone.append(CURSOR_RULE)
+    for rel, line in IGNORED[assistant]:
+        if _set_line(target / rel, line, present=False):
+            gone.append(rel)
     if gone:
         report.append(f"  removed  aidlc's {assistant} files ({len(gone)})")
     _prune_empty_dirs(target, gone)
@@ -220,18 +239,28 @@ def _unregister_mcp(path: Path) -> str | None:
     return "removed"
 
 
-def _migrate_legacy(target: Path, team_files: dict[str, str], report: list[str]) -> None:
-    """Move an old install's files from the repo root into .aidlc/; the team's content moves intact."""
+def _move_team_dirs(target: Path, legacy: bool, team_files: dict[str, str], report: list[str]) -> None:
+    """Move knowledge/ and inbox/ to docs/, intact, from .aidlc/ (0.8) or the root (before 0.8)."""
     for name in TEAM_DIRS:
-        old, new = target / name, target / ".aidlc" / name
-        if old.is_dir() and not new.exists():
+        new = target / "docs" / name
+        for old_rel in ([name] if legacy else []) + [f".aidlc/{name}"]:
+            old = target / old_rel
+            if not old.is_dir():
+                continue
+            if new.exists():
+                report.append(f"  kept     {old_rel}/ (docs/{name}/ exists too: merge by hand)")
+                continue
+            new.parent.mkdir(parents=True, exist_ok=True)
             shutil.move(str(old), str(new))
-            report.append(f"  moved    {name}/ → .aidlc/{name}/")
-        elif old.is_dir():
-            report.append(f"  kept     {name}/ (.aidlc/{name}/ exists too: merge by hand)")
-    for rel in list(team_files):
-        if rel.split("/", 1)[0] in TEAM_DIRS:
-            team_files[f".aidlc/{rel}"] = team_files.pop(rel)
+            report.append(f"  moved    {old_rel}/ → docs/{name}/")
+    for rel in list(team_files):                          # the manifest follows the files
+        short = rel[len(".aidlc/"):] if rel.startswith(".aidlc/") else rel
+        if short.split("/", 1)[0] in TEAM_DIRS:
+            team_files["docs/" + short] = team_files.pop(rel)
+
+
+def _migrate_legacy(target: Path, team_files: dict[str, str], report: list[str]) -> None:
+    """Clear an old install's files from the repo root (before 0.8)."""
     gone = []
     for rel in ("docs/aidlc", ".aidlc/PROCESS.md", ".aidlc/img"):
         if _remove(target / rel):
@@ -245,7 +274,7 @@ def _migrate_legacy(target: Path, team_files: dict[str, str], report: list[str])
         else:
             agents.unlink()
             report.append("  removed  AGENTS.md")
-            done = _set_import(target / "CLAUDE.md", "@AGENTS.md", present=False)
+            done = _set_line(target / "CLAUDE.md", "@AGENTS.md", present=False)
             if done:
                 report.append(f"  {done:<8} CLAUDE.md" + (" (AGENTS.md import removed)" if done == "updated" else ""))
     for rel in (".mcp.json", ".cursor/mcp.json"):
@@ -279,7 +308,9 @@ def install(target: Path, provider: str | None = None, force: bool = False,
     report: list[str] = []
     state = _read_manifest(target)
     team_files: dict[str, str] = state.get("team_files", {})
-    if _is_legacy(target):
+    legacy = _is_legacy(target)
+    _move_team_dirs(target, legacy, team_files, report)
+    if legacy:
         state = {}                       # its choices were the old everything-by-default
         _migrate_legacy(target, team_files, report)
     assistants = [a for a in ASSISTANTS if a in (assistants or state.get("assistants") or ["claude"])]
@@ -307,20 +338,25 @@ def install(target: Path, provider: str | None = None, force: bool = False,
         shutil.copyfile(skill / "SKILL.md", aidlc / "skills" / skill.name / "SKILL.md")
     shutil.copyfile(src / "templates/AGENTS.md", aidlc / "AGENTS.md")
     (aidlc / "VERSION").write_text(VERSION + "\n")
-    report.append("  updated  .aidlc/ (code, docs, workflows, AGENTS.md)")
+    (aidlc / ".gitignore").write_text(AIDLC_GITIGNORE)
+    report.append("  updated  .aidlc/ (code, docs, workflows, AGENTS.md; not committed)")
 
-    # The team's files: created once, kept afterwards unless --force.
+    # The team's files: created once, then theirs. Still untouched since install (same
+    # hash), they follow the template; --force replaces them anyway.
     def put(template: Path, rel: str) -> None:
         d = target / rel
-        if d.exists() and not force:
-            return
+        if d.exists():
+            untouched = team_files.get(rel) == _sha(d)
+            if not (force or untouched) or d.read_bytes() == template.read_bytes():
+                return
+        verb = "updated" if d.exists() else "created"
         d.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(template, d)
         team_files[rel] = _sha(d)
-        report.append(f"  created  {rel}")
+        report.append(f"  {verb:<8} {rel}")
 
     for rel, path in _template_files(src / "templates/common").items():
-        put(path, f".aidlc/{rel}")
+        put(path, f"docs/{rel}")
     host_templates = _template_files(src / "templates" / provider)
     if templates:
         for rel, path in host_templates.items():
@@ -343,9 +379,22 @@ def install(target: Path, provider: str | None = None, force: bool = False,
     chosen = " + ".join(assistants) + ("; host templates" if templates else "")
     print(f"aidlc {VERSION} installed into {target} (host: {provider}; {chosen})")
     print("\n".join(report))
+    if _tracked_tooling(target):
+        print("\naidlc's own files are still in git from an older install. To stop tracking them:"
+              "\n  git ls-files -ci --exclude-standard -z -- .aidlc .claude .cursor"
+              " | xargs -0 git rm -q --cached")
     print(f"\nNext: open {target} in your AI assistant and say \"teach me aidlc\""
           " (or by hand: .aidlc/docs/setup.md)")
     return report
+
+
+def _tracked_tooling(target: Path) -> bool:
+    """True if git still tracks files that are now ignored (aidlc's tooling, committed before 0.9)."""
+    try:
+        return bool(core.run(["git", "-C", str(target), "ls-files", "-ci", "--exclude-standard",
+                              "--", ".aidlc", ".claude", ".cursor"]).strip())
+    except AidlcError:
+        return False
 
 
 def uninstall(target: Path) -> list[str]:
@@ -355,9 +404,11 @@ def uninstall(target: Path) -> list[str]:
         raise AidlcError(f"no aidlc in {target} (no .aidlc/ folder)")
     report: list[str] = []
     team_files: dict[str, str] = _read_manifest(target).get("team_files", {})
-    if _is_legacy(target):
+    legacy = _is_legacy(target)
+    _move_team_dirs(target, legacy, team_files, report)
+    if legacy:
         _migrate_legacy(target, team_files, report)
-        report.clear()
+    report.clear()
 
     for assistant in ASSISTANTS:
         _drop_assistant(target, assistant, _skill_names(target), report)
@@ -366,21 +417,14 @@ def uninstall(target: Path) -> list[str]:
     # (installs before 0.6.1 recorded nothing).
     templates = FRAMEWORK_ROOT / "templates"
     candidates: dict[str, Path | None] = {rel: None for rel in team_files}
-    candidates.update({f".aidlc/{r}": p for r, p in _template_files(templates / "common").items()})
+    candidates.update({f"docs/{r}": p for r, p in _template_files(templates / "common").items()})
     for host in HOSTS:
         candidates.update(_template_files(templates / host))
     _remove_unchanged(target, {r: p for r, p in candidates.items() if (target / r).exists()},
                       team_files, report)
 
-    aidlc = target / ".aidlc"
-    for child in sorted(aidlc.iterdir()):
-        if child.name not in TEAM_DIRS:
-            _remove(child)
-    report.append("  removed  .aidlc/ (aidlc's files)")
-    if not any(aidlc.iterdir()):
-        aidlc.rmdir()
-    else:
-        report.append("  kept     .aidlc/ (only your team's changed files are left in it)")
+    _remove(target / ".aidlc")
+    report.append("  removed  .aidlc/")
 
     print(f"aidlc removed from {target}")
     print("\n".join(report))

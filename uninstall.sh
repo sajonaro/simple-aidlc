@@ -5,7 +5,7 @@
 #   ... | sh -s -- [path]
 #
 # Removed: .aidlc/ and aidlc's files in .claude/ and .cursor/ (and, for installs
-# before 0.8, at the repo root). The team's files (.aidlc/knowledge/, .aidlc/inbox/,
+# before 0.8, at the repo root). The team's files (docs/knowledge/, docs/inbox/,
 # the issue/PR templates) go only if unchanged. The board on your host is not touched.
 #
 # It downloads the current aidlc, like install.sh (same AIDLC_REF, AIDLC_REPO,

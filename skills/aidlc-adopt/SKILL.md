@@ -1,6 +1,6 @@
 ---
 name: aidlc-adopt
-description: Bring aidlc into a project that already has code, issues and work in flight - draft .aidlc/knowledge/ from the code, define area labels mapped to folders, put the existing backlog on the board, and attach in-flight work. Run once, after install and setup, when the repo is not new.
+description: Bring aidlc into a project that already has code, issues and work in flight - draft docs/knowledge/ from the code, define area labels mapped to folders, put the existing backlog on the board, and attach in-flight work. Run once, after install and setup, when the repo is not new.
 ---
 
 # aidlc-adopt: onboard an existing project
@@ -27,7 +27,7 @@ nothing on the board changes until they confirm.
 3. **Areas:** propose 4–10 `area:<name>` labels named the way the team talks
    (`billing`, not `services`), each mapped to its folders. Every source folder
    is in exactly one area.
-4. **Draft `.aidlc/knowledge/`,** citing a code path for every rule and entity; mark
+4. **Draft `docs/knowledge/`,** citing a code path for every rule and entity; mark
    inferences `(unverified)`; turn what only people know into questions.
    - `architecture.md`: components, the Areas table (folders, what lives
      there, main contact), Conventions (build, run, test, naming, errors). First
@@ -40,7 +40,7 @@ nothing on the board changes until they confirm.
    - `decisions/`: ADRs only for big visible choices (framework, database,
      hosting), status `accepted (recorded during adoption)`.
    - `README.md`: keep the index in step. Each file under ~200 lines.
-5. **"Working in this repo" section** at the end of `.aidlc/knowledge/README.md`,
+5. **"Working in this repo" section** at the end of `docs/knowledge/README.md`,
    5–15 lines: exact build, test and lint commands, and traps (a misleading
    folder, a test needing a service, a generated file). No file layout: agents
    read the repo, and this costs context in every task.

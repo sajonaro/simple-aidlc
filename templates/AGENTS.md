@@ -11,10 +11,10 @@ the `aidlc-guide` workflow.
   `aidlc claim <n>`: one branch, one PR. Leave others' items and branches alone.
 - **Stay in scope.** If the story is wrong, stop, ask on the item, add
   `needs-po`.
-- **`.aidlc/knowledge/` is the product's memory.** Start from
-  `.aidlc/knowledge/README.md` (its "Working in this repo" section has the build
+- **`docs/knowledge/` is the product's memory.** Start from
+  `docs/knowledge/README.md` (its "Working in this repo" section has the build
   and test commands) and read only what the task needs (`area:*` labels map to folders in
-  `.aidlc/knowledge/architecture.md`). Update it in the same PR, including anything
+  `docs/knowledge/architecture.md`). Update it in the same PR, including anything
   you had to work out.
 
 ## Workflows
@@ -26,7 +26,7 @@ In Claude Code they are `/commands`; otherwise open
 |---|---|
 | someone new, "teach me aidlc", "what next?" | `aidlc-guide` |
 | first time in a repo with existing code and issues | `aidlc-adopt` |
-| a request, PRD or `.aidlc/inbox/` file arrives | `aidlc-intake` |
+| a request, PRD or `docs/inbox/` file arrives | `aidlc-intake` |
 | make a story ready, apply the PO's answers | `aidlc-refine` |
 | plan a story | `aidlc-plan` |
 | build a Todo item, open the PR | `aidlc-build` |

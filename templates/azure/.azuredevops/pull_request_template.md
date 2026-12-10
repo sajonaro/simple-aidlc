@@ -11,7 +11,7 @@ Work item #
 ## Definition of Done
 
 - [ ] CI green, no unrelated changes
-- [ ] `.aidlc/knowledge/` updated (or not needed because: ...)
+- [ ] `docs/knowledge/` updated (or not needed because: ...)
 - [ ] Lessons recorded: what I had to work out that was not written down (or "none")
 - [ ] ADR added for any decision worth explaining later
 - [ ] PO accepted (user-visible stories)

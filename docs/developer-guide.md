@@ -1,9 +1,16 @@
 # Developer guide
 
-New here? Ask your AI assistant **"teach me aidlc"**. It walks you through
-this page for your repo.
+**After cloning, once:** with Docker running, in the repo root, run
 
-**Before your first task:** have Docker running. That's all. The first command
+```bash
+curl -fsSL https://raw.githubusercontent.com/sajonaro/simple-aidlc/main/install.sh | sh
+```
+
+aidlc's tooling (`.aidlc/`) isn't in git, so this puts it in place; it keeps
+the team's choices and changes nothing that is committed. Then ask your AI
+assistant **"teach me aidlc"**: it walks you through this page for your repo.
+
+**Before your first task:** that's all. The first command
 prepares itself, and if your login to GitHub, GitLab or Azure DevOps is
 missing, `.aidlc/bin/aidlc doctor` prints the one command that fixes it.
 
@@ -35,7 +42,7 @@ The first time, approve the `aidlc` tools when your assistant asks.
    label. Don't let the scope grow, and don't let your assistant grow it.
 5. **Read every AI draft** before it counts. Remove the `ai-draft` label when
    you have.
-6. **Keep `.aidlc/knowledge/` true** in the same PR. Your assistant also writes down
+6. **Keep `docs/knowledge/` true** in the same PR. Your assistant also writes down
    anything it had to figure out; check those lines like code.
 7. **Review only others' PRs.** Merge once the review passes and the PO gave a
    👍 on user-visible work.
@@ -61,7 +68,7 @@ aidlc pr view 17 --comments
 aidlc pr diff 17
 ```
 Check that every AC has a test that really proves it, CI is green, nothing
-unrelated changed, and `.aidlc/knowledge/` is updated.
+unrelated changed, and `docs/knowledge/` is updated.
 </details>
 
 <details><summary><b>Shape a request by hand</b></summary>
@@ -79,7 +86,7 @@ questions, and small enough for 1–3 days.
 ## Existing project?
 
 When aidlc arrives in a repo that already has code and issues, one person runs
-`/aidlc-adopt` once. It drafts `.aidlc/knowledge/` from the code and puts the open
+`/aidlc-adopt` once. It drafts `docs/knowledge/` from the code and puts the open
 issues on the board, all in one PR the team reviews. Anyone with work already
 in progress then runs `.aidlc/bin/aidlc claim <n> --no-branch` to keep their
 branch.

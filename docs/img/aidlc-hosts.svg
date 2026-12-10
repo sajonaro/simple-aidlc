@@ -65,7 +65,7 @@
   <text x="428" y="190" class="name">Workflows</text>
   <text x="428" y="208" class="sub">.aidlc/skills · 8 skills</text>
   <rect x="328" y="328" width="200" height="72" rx="6" class="store"/>
-  <text x="428" y="358" class="name">.aidlc/knowledge/</text>
+  <text x="428" y="358" class="name">docs/knowledge/</text>
   <text x="428" y="376" class="sub">product · glossary · ADRs</text>
   <rect x="568" y="232" width="160" height="72" rx="6" fill="#1e1e2e"/>
   <rect x="568" y="232" width="160" height="72" rx="6" class="focal"/>

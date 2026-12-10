@@ -2,7 +2,7 @@
 
 A small delivery process for teams that build with AI assistants. Everyone
 works as **one project**: one board on GitHub, GitLab or Azure DevOps, one
-`.aidlc/knowledge/` folder as the product's memory, and the Product Owner takes part
+`docs/knowledge/` folder as the product's memory, and the Product Owner takes part
 from the browser alone.
 
 ![How work moves: the PO and the team hand work across six board stages, with Definition of Ready and Definition of Done as gates](docs/img/aidlc-flow.svg)
@@ -15,7 +15,8 @@ You need Docker. In the root of your repo:
 curl -fsSL https://raw.githubusercontent.com/sajonaro/simple-aidlc/main/install.sh | sh
 ```
 
-Everything goes into `.aidlc/`, plus the workflows in `.claude/`; nothing at the
+Your product's memory goes into `docs/knowledge/` and `docs/inbox/`; aidlc's
+tooling into `.aidlc/` (kept out of git) and `.claude/`. Nothing else at the
 root of your repo. Cursor, or issue templates for the PO: see
 [setup.md](docs/setup.md#1-install).
 

@@ -13,12 +13,17 @@ from aidlc_cli.install import install, uninstall
 AIDLC = [".aidlc/AGENTS.md", ".aidlc/VERSION", ".aidlc/bin/aidlc", ".aidlc/docker/Dockerfile",
          ".aidlc/lib/aidlc_cli/cli.py", ".aidlc/lib/aidlc_cli/providers/azure.py",
          ".aidlc/docs/process.md", ".aidlc/docs/po-guide.md", ".aidlc/docs/img/po-gitlab-board.svg",
-         ".aidlc/skills/aidlc-intake/SKILL.md", ".aidlc/knowledge/glossary.md", ".aidlc/inbox/README.md"]
+         ".aidlc/skills/aidlc-intake/SKILL.md", "docs/knowledge/glossary.md", "docs/inbox/README.md"]
 HOST_TEMPLATES = {
     "github": [".github/ISSUE_TEMPLATE/1-request.yml", ".github/pull_request_template.md"],
     "gitlab": [".gitlab/issue_templates/Request.md", ".gitlab/merge_request_templates/Default.md"],
     "azure": [".azuredevops/pull_request_template.md"],
 }
+
+
+def core_sha(path: Path) -> str:
+    import hashlib
+    return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
 def quiet(fn, *args, **kwargs):
@@ -41,7 +46,7 @@ class Install(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             t = repo(tmp)
             quiet(install, t, provider="gitlab")
-            self.assertEqual(top(t), [".aidlc", ".claude"])
+            self.assertEqual(top(t), [".aidlc", ".claude", "docs"])
             for rel in AIDLC + [".claude/skills/aidlc-build/SKILL.md"]:
                 self.assertTrue((t / rel).is_file(), rel)
             self.assertEqual((t / ".claude/CLAUDE.md").read_text(), "@../.aidlc/AGENTS.md\n")
@@ -50,11 +55,47 @@ class Install(unittest.TestCase):
             self.assertIn("Bash(.aidlc/bin/aidlc exec:*)", perms["ask"])
             self.assertFalse(list(t.rglob("__pycache__")))
 
+    def test_tooling_stays_out_of_git(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            t = Path(tmp)
+            subprocess.run(["git", "init", "-q", tmp], check=True)
+            quiet(install, t, provider="gitlab", assistants=["claude", "cursor"])
+            (t / ".aidlc/config.json").write_text("{}")
+            listed = subprocess.run(["git", "-C", tmp, "status", "--porcelain", "-uall"],
+                                    capture_output=True, text=True, check=True).stdout.split()
+            files = sorted(f for f in listed if f != "??")
+            self.assertIn(".aidlc/config.json", files)
+            self.assertIn(".aidlc/installed.json", files)
+            self.assertIn("docs/knowledge/glossary.md", files)
+            self.assertIn(".claude/settings.json", files)
+            for f in files:
+                self.assertFalse(f.startswith((".aidlc/lib", ".aidlc/skills", ".aidlc/docs", ".claude/skills/aidlc",
+                                               ".cursor/commands/aidlc", ".cursor/rules/aidlc")), f)
+
+    def test_upgrade_from_08_moves_the_teams_folders_to_docs(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            t = repo(tmp)
+            quiet(install, t, provider="gitlab")
+            (t / "docs/knowledge/glossary.md").write_text("team edits\n")
+            (t / "docs/knowledge").rename(t / ".aidlc/knowledge")          # where 0.8 kept them
+            (t / "docs/inbox").rename(t / ".aidlc/inbox")
+            (t / "docs").rmdir()
+            (t / ".aidlc/inbox/README.md").write_text("old template\n")        # untouched since install
+            manifest = json.loads((t / ".aidlc/installed.json").read_text())
+            manifest["team_files"] = {k.replace("docs/", ".aidlc/"): v for k, v in manifest["team_files"].items()}
+            manifest["team_files"][".aidlc/inbox/README.md"] = core_sha(t / ".aidlc/inbox/README.md")
+            (t / ".aidlc/installed.json").write_text(json.dumps(manifest))
+            quiet(install, t, provider="gitlab")
+            self.assertEqual((t / "docs/knowledge/glossary.md").read_text(), "team edits\n")
+            self.assertEqual((t / "docs/inbox/README.md").read_bytes(),
+                             (ROOT / "templates/common/inbox/README.md").read_bytes())
+            self.assertFalse((t / ".aidlc/knowledge").exists())
+
     def test_cursor_only(self):
         with tempfile.TemporaryDirectory() as tmp:
             t = repo(tmp)
             quiet(install, t, provider="github", assistants=["cursor"])
-            self.assertEqual(top(t), [".aidlc", ".cursor"])
+            self.assertEqual(top(t), [".aidlc", ".cursor", "docs"])
             self.assertFalse((t / ".cursor/commands/aidlc-review.md").read_text().startswith("---"))
             self.assertIn("alwaysApply: true", (t / ".cursor/rules/aidlc.mdc").read_text())
 
@@ -75,10 +116,10 @@ class Install(unittest.TestCase):
             (t / ".claude/CLAUDE.md").write_text("Be terse.\n")
             quiet(install, t, provider="gitlab", templates=True)
             self.assertEqual((t / ".claude/CLAUDE.md").read_text(), "@../.aidlc/AGENTS.md\n\nBe terse.\n")
-            (t / ".aidlc/knowledge/glossary.md").write_text("team edits\n")
+            (t / "docs/knowledge/glossary.md").write_text("team edits\n")
             (t / ".gitlab/issue_templates/Bug.md").write_text("ours\n")
             quiet(install, t, provider="gitlab", assistants=["cursor"], templates=False)
-            self.assertEqual((t / ".aidlc/knowledge/glossary.md").read_text(), "team edits\n")
+            self.assertEqual((t / "docs/knowledge/glossary.md").read_text(), "team edits\n")
             self.assertEqual((t / ".gitlab/issue_templates/Bug.md").read_text(), "ours\n")
             self.assertFalse((t / ".gitlab/issue_templates/Story.md").exists())
             self.assertEqual((t / ".claude/CLAUDE.md").read_text(), "Be terse.\n")
@@ -88,7 +129,7 @@ class Install(unittest.TestCase):
             self.assertFalse((t / ".claude/skills").exists())
             self.assertFalse((t / ".gitlab/issue_templates/Story.md").exists())
             quiet(install, t, provider="gitlab", force=True)
-            self.assertNotEqual((t / ".aidlc/knowledge/glossary.md").read_text(), "team edits\n")
+            self.assertNotEqual((t / "docs/knowledge/glossary.md").read_text(), "team edits\n")
 
     def test_upgrade_drops_workflows_that_no_longer_exist(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -106,11 +147,11 @@ class Install(unittest.TestCase):
             quiet(install, t, provider="gitlab")
             legacy(t, agents_extra="# Product rules\n\nUse tabs.\n\n")
             quiet(install, t, provider="gitlab")
-            self.assertEqual((t / ".aidlc/knowledge/glossary.md").read_text(), "team edits\n")
+            self.assertEqual((t / "docs/knowledge/glossary.md").read_text(), "team edits\n")
             self.assertEqual((t / "AGENTS.md").read_text(), "# Product rules\n\nUse tabs.\n")
             self.assertEqual((t / "CLAUDE.md").read_text(), "@AGENTS.md\n\nBe terse.\n")
             self.assertEqual(json.loads((t / ".mcp.json").read_text()), {"mcpServers": {"other": {"command": "x"}}})
-            self.assertEqual(top(t), [".aidlc", ".claude", ".mcp.json", "AGENTS.md", "CLAUDE.md"])
+            self.assertEqual(top(t), [".aidlc", ".claude", ".mcp.json", "AGENTS.md", "CLAUDE.md", "docs"])
             self.assertFalse((t / ".aidlc/installed.json").read_text().count('"cursor"'))
 
     def test_old_install_with_nothing_of_the_teams_leaves_no_root_files(self):
@@ -119,7 +160,7 @@ class Install(unittest.TestCase):
             quiet(install, t, provider="gitlab")
             legacy(t, agents_extra="", claude_extra="")
             quiet(install, t, provider="gitlab")
-            self.assertEqual(top(t), [".aidlc", ".claude"])
+            self.assertEqual(top(t), [".aidlc", ".claude", "docs"])
 
     def test_one_line_installer_piped_into_sh(self):
         # Like `curl ... | sh`: the script arrives on stdin. Local source, no Docker.
@@ -129,7 +170,7 @@ class Install(unittest.TestCase):
             subprocess.run(["sh", "-s", "--", "--claude", "--gitlab", "--templates"],
                            input=(ROOT / "install.sh").read_text(),
                            cwd=tmp, env=env, capture_output=True, text=True, check=True)
-            self.assertEqual(top(Path(tmp)), [".aidlc", ".claude", ".gitlab"])
+            self.assertEqual(top(Path(tmp)), [".aidlc", ".claude", ".gitlab", "docs"])
 
     def test_installed_launcher_runs_natively(self):
         # The Docker path is checked by hand (see README); AIDLC_NATIVE=1 skips Docker.
@@ -153,16 +194,15 @@ class Install(unittest.TestCase):
 def legacy(t: Path, agents_extra: str = "", claude_extra: str = "Be terse.\n") -> None:
     """Turn a fresh install into what 0.7 left: the team's folders and aidlc's files at the root."""
     a = t / ".aidlc"
-    (a / "knowledge/glossary.md").write_text("team edits\n")
-    (a / "knowledge").rename(t / "knowledge")
-    (a / "inbox").rename(t / "inbox")
-    (a / "docs").rename(t / "docs")
-    (t / "docs").rename(t / "aidlc")
-    (t / "docs").mkdir()
-    (t / "aidlc").rename(t / "docs/aidlc")
+    (t / "docs/knowledge/glossary.md").write_text("team edits\n")
+    (t / "docs/knowledge").rename(t / "knowledge")
+    (t / "docs/inbox").rename(t / "inbox")
+    (a / "docs").rename(t / "docs/aidlc")
     (a / "AGENTS.md").unlink()
+    (a / ".gitignore").unlink()
     (a / "installed.json").write_text(json.dumps({"assistants": ["claude", "cursor"], "templates": True}))
-    (t / ".claude/CLAUDE.md").unlink()
+    for rel in (".claude/CLAUDE.md", ".claude/settings.json", ".claude/skills/.gitignore"):
+        (t / rel).unlink()
     block = f"{core.AGENTS_START}\nrules\n{core.AGENTS_END}\n"
     (t / "AGENTS.md").write_text(agents_extra + block)
     (t / "CLAUDE.md").write_text("@AGENTS.md\n\n" + claude_extra if claude_extra else "@AGENTS.md\n")
@@ -191,14 +231,14 @@ class Uninstall(unittest.TestCase):
             (t / ".claude/settings.json").write_text(json.dumps(mine))
             quiet(install, t, provider="github")
             quiet(install, t, provider="github")                      # rules added once
-            (t / ".aidlc/knowledge/glossary.md").write_text("team edits\n")
-            (t / ".aidlc/knowledge/notes.md").write_text("new file\n")
+            (t / "docs/knowledge/glossary.md").write_text("team edits\n")
+            (t / "docs/knowledge/notes.md").write_text("new file\n")
             quiet(uninstall, t)
             self.assertEqual((t / ".claude/CLAUDE.md").read_text(), "Be terse.\n")
             self.assertEqual(json.loads((t / ".claude/settings.json").read_text()), mine)
             self.assertFalse((t / ".claude/skills").exists())
-            self.assertEqual(sorted(p.name for p in (t / ".aidlc").iterdir()), ["knowledge"])
-            self.assertEqual(sorted(p.name for p in (t / ".aidlc/knowledge").iterdir()), ["glossary.md", "notes.md"])
+            self.assertFalse((t / ".aidlc").exists())
+            self.assertEqual(sorted(p.name for p in (t / "docs/knowledge").iterdir()), ["glossary.md", "notes.md"])
 
     def test_old_root_install_without_a_manifest(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -207,9 +247,9 @@ class Uninstall(unittest.TestCase):
             legacy(t, agents_extra="", claude_extra="")
             (t / ".aidlc/installed.json").unlink()          # installed before 0.6.1
             quiet(uninstall, t)
-            self.assertEqual(top(t), [".aidlc"])
-            self.assertEqual((t / ".aidlc/knowledge/glossary.md").read_text(), "team edits\n")
-            self.assertEqual(len(list((t / ".aidlc").rglob("*.md"))), 1)
+            self.assertEqual(top(t), ["docs"])
+            self.assertEqual((t / "docs/knowledge/glossary.md").read_text(), "team edits\n")
+            self.assertEqual(len(list((t / "docs").rglob("*.md"))), 1)
 
     def test_refuses_a_repo_without_aidlc(self):
         with tempfile.TemporaryDirectory() as tmp:

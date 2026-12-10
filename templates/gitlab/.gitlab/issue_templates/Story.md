@@ -11,6 +11,6 @@
 - [ ] Q1 (for PO): ... Default if no answer: ...
 
 ### Context
-Epic: # · Source: # · Knowledge: .aidlc/knowledge/
+Epic: # · Source: # · Knowledge: docs/knowledge/
 
 /label ~"type:story" ~"stage::Shaping"
