@@ -135,9 +135,25 @@ class GitLabErrors(unittest.TestCase):
             return {"id": 1}
         shell = patch_run(self, FakeShell().on(["glab", "api"], reply))
         p = get_provider(dict(GL_CFG))
-        p.setup(type("A", (), {})())
+        manual = self.setup_in(p, form=False)
         self.assertEqual(p.cfg["board"], 3)
         self.assertEqual(len([c for c in shell.calls if "/lists" in c[2]]), len(core.STAGES) - 1)
+        self.assertIn("No Request form", manual[0])
+        self.assertIn("Request form labels", self.setup_in(get_provider(dict(GL_CFG)), form=True)[0])
+
+    def setup_in(self, provider, form):
+        import tempfile
+        from pathlib import Path
+        tmp = Path(tempfile.mkdtemp())
+        if form:
+            (tmp / ".gitlab/issue_templates").mkdir(parents=True)
+            (tmp / ".gitlab/issue_templates/Request.md").write_text("x")
+        original = core.repo_root
+        core.repo_root = lambda: tmp
+        try:
+            return provider.setup(type("A", (), {})())
+        finally:
+            core.repo_root = original
 
     def test_setup_stops_before_any_change_when_not_logged_in(self):
         import tempfile

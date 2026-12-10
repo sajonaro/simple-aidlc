@@ -30,6 +30,7 @@ def _split_labels(labels) -> tuple[set[str], str | None]:
     return plain, stage
 
 
+REQUEST_FORM = ".gitlab/issue_templates/Request.md"     # installed by --templates
 ERROR_KEYS = {"message", "error", "error_description"}
 
 
@@ -206,5 +207,9 @@ class GitLab(Provider):
                 self.api(f"{self.base}/boards/{board['id']}/lists", "POST", label_id=labels[name])
         print(f"board: '{board.get('name', 'default')}' has lists {' -> '.join(STAGES[:-1])} + Closed")
         self.cfg["board"] = board["id"]
-        return ["Optional: hide the board's 'Open' list so new issues show up under 'stage::Inbox' only "
-                "(new issues get that label from the Request form)."]
+        if (core.repo_root() / REQUEST_FORM).exists():
+            inbox = "The Request form labels new issues `type:request` + `stage::Inbox`."
+        else:
+            inbox = ("No Request form in this repo: put new work in Inbox by adding the labels "
+                     "`type:request` and `stage::Inbox` (or reinstall with --templates for the form).")
+        return [inbox, "Optional: hide the board's 'Open' list so only staged issues show."]
