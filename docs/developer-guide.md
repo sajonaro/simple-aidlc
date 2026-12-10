@@ -66,6 +66,7 @@ aidlc show 42 --comments             # the acceptance criteria (AC1…) and plan
 aidlc pr create 42 --title "…"       # opens the PR, item → In Review
 # merged, and accepted by the PO if users will notice it:
 aidlc move 42 Done                   # Done, and the item is closed
+# `aidlc board` marks merged items still In Review: "← MR !5 merged: accept, then …"
 ```
 </details>
 

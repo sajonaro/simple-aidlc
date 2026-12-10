@@ -76,6 +76,10 @@ class PullRequest:
     target_branch: str = ""
     comments: list[dict] = field(default_factory=list)
 
+    @property
+    def merged(self) -> bool:
+        return self.state.lower() in ("merged", "completed")   # GitHub, GitLab · Azure DevOps
+
     def to_dict(self) -> dict:
         return self.__dict__.copy()
 

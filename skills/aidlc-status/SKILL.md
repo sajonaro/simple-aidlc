@@ -13,7 +13,9 @@ description: Write a plain-language status report of the board for the PO and th
 
 1. **Gather:** `aidlc board --all --json`, and
    `git log --since=<date> --merges --oneline origin/<default branch>` for what
-   landed. Compare with the previous report if there is one. Group by epic
+   landed. Items with `merged_pr` set are merged and wait for acceptance: list them
+   under "Needs you" (work users will notice) or move them to Done (the rest), and
+   say which. Compare with the previous report if there is one. Group by epic
    (epic checklists list their stories).
 2. **Knowledge check, for the team:** if `docs/knowledge/architecture.md` starts
    with a `Surveyed: <sha>` line, run `git diff --stat <sha>..HEAD` and note
@@ -27,6 +29,7 @@ description: Write a plain-language status report of the board for the PO and th
 
    ## Needs you (PO)
    - #12 Refund limits: should partial refunds be allowed? (asked 3 days ago)
+   - #16 Overdue list: merged, please check it against AC1–AC3 and accept
 
    ## Done since <date>
    - <Epic>: <what users can now do> (#n, #n)

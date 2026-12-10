@@ -15,6 +15,7 @@ class FakeProvider:
         self.items = {i.number: i for i in items}
         self.login = login
         self.events = []
+        self.prs = {}
 
     def me(self):
         return self.login
@@ -37,6 +38,9 @@ class FakeProvider:
     def create(self, type_, title, body, labels):
         self.events.append(("create", type_, title, labels))
         return core.Item(77, title, labels={f"type:{type_}", *labels}, url="u")
+
+    def pr_find(self, n):
+        return [core.PullRequest(id=4, title="x", state=s) for s in self.prs.get(n, [])]
 
     def pr_create(self, n, title, body, branch, base):
         self.events.append(("pr", n, title, body, branch))
@@ -106,6 +110,16 @@ class Commands(CliCase):
     def test_pr_create_refuses_on_main(self):
         self.use(FakeProvider([story()]), branch="main")
         self.assertEqual(call("pr", "create", "7", "--title", "x")[0], 2)
+
+    def test_board_marks_merged_items_waiting_for_acceptance(self):
+        p = FakeProvider([story(16, "In Review", title="Pin"), story(17, "In Review", title="Open MR")])
+        p.prs = {16: ["merged"], 17: ["opened"]}
+        self.use(p)
+        out = call("board")[1]
+        self.assertIn("#16 [story] Pin  ← PR #4 merged: accept, then `aidlc move 16 Done`", out)
+        self.assertNotIn("Open MR  ←", out)
+        rows = {r["number"]: r["merged_pr"] for r in json.loads(call("board", "--json")[1])}
+        self.assertEqual(rows, {16: 4, 17: None})
 
     def test_board_puts_po_queue_first(self):
         self.use(FakeProvider([story(1, "Shaping", title="Refund limits", labels={"type:story", "needs-po"}),

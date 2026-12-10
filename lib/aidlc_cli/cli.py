@@ -265,10 +265,29 @@ def cmd_claim(args) -> int:
     return 0
 
 
+def _merged_prs(provider, items: list[Item]) -> dict[int, object]:
+    """In Review items whose PR is already merged: they wait for acceptance, then Done."""
+    found = {}
+    for item in items:
+        if item.stage == "In Review" and item.state == "open":
+            merged = [pr for pr in provider.pr_find(item.number) if pr.merged]
+            if merged:
+                found[item.number] = merged[0]
+    return found
+
+
+def _pr_ref(provider, pr) -> str:
+    return f"MR !{pr.id}" if provider.name == "gitlab" else f"PR #{pr.id}"
+
+
 def cmd_board(args) -> int:
-    items = _provider().list(include_closed=args.all)
+    provider = _provider()
+    items = provider.list(include_closed=args.all)
+    merged = _merged_prs(provider, items)
     if args.json:
-        print(json.dumps([i.to_dict() for i in items], indent=2))
+        rows = [{**i.to_dict(), "merged_pr": merged[i.number].id if i.number in merged else None}
+                for i in items]
+        print(json.dumps(rows, indent=2))
         return 0
     needs_po = [i for i in items if "needs-po" in i.labels and i.stage != "Done"]
     if needs_po:
@@ -284,7 +303,11 @@ def cmd_board(args) -> int:
             continue
         print(f"{stage.upper()} ({len(rows)})")
         for item in rows:
-            print("  " + _line(item))
+            note = ""
+            if item.number in merged:
+                note = (f"  ← {_pr_ref(provider, merged[item.number])} merged: "
+                        f"accept, then `aidlc move {item.number} Done`")
+            print("  " + _line(item) + note)
         print()
     return 0
 
