@@ -25,6 +25,13 @@ HOSTS = ("github", "gitlab", "azure")
 TEAM_DIRS = ("knowledge", "inbox")          # under .aidlc/: the team's; the rest is aidlc's
 CLAUDE_MEMORY = ".claude/CLAUDE.md"          # Claude Code reads it like ./CLAUDE.md
 CLAUDE_IMPORT = "@../.aidlc/AGENTS.md"       # imports resolve from the importing file
+CLAUDE_SETTINGS = ".claude/settings.json"     # shared with the team: committed
+# Claude Code runs the CLI without asking, except the commands that run anything (exec)
+# or change aidlc itself. "ask" wins over "allow".
+CLAUDE_PERMISSIONS = {
+    "allow": ["Bash(.aidlc/bin/aidlc:*)"],
+    "ask": [f"Bash(.aidlc/bin/aidlc {c}:*)" for c in ("exec", "setup", "install", "uninstall")],
+}
 CURSOR_RULE = ".cursor/rules/aidlc.mdc"
 CURSOR_RULE_HEAD = "---\ndescription: how work happens in this repo (aidlc)\nalwaysApply: true\n---\n\n"
 SKILL_HOMES = {"claude": ".claude/skills/{}", "cursor": ".cursor/commands/{}.md"}
@@ -88,6 +95,39 @@ def _set_import(path: Path, line: str, present: bool) -> str | None:
     return None
 
 
+def _set_permissions(path: Path, present: bool) -> str | None:
+    """Add aidlc's permission rules to Claude Code's settings, or take them out (deleting
+    what is left empty). Other settings and rules are kept."""
+    try:
+        data = json.loads(path.read_text()) if path.exists() else {}
+    except json.JSONDecodeError as exc:
+        if present:
+            raise AidlcError(f"{path} is not valid JSON ({exc}); fix it and re-run install") from exc
+        return None
+    perms = data.setdefault("permissions", {})
+    before = json.dumps(data, sort_keys=True)
+    for kind, rules in CLAUDE_PERMISSIONS.items():
+        current = perms.get(kind, [])
+        if present:
+            perms[kind] = current + [r for r in rules if r not in current]
+        else:
+            perms[kind] = [r for r in current if r not in rules]
+        if not perms[kind]:
+            del perms[kind]
+    if not perms:
+        del data["permissions"]
+    if json.dumps(data, sort_keys=True) == before and path.exists():
+        return None
+    if data:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(data, indent=2) + "\n")
+        return "updated"
+    if path.exists():
+        path.unlink()
+        return "removed"
+    return None
+
+
 def _template_files(base: Path) -> dict[str, Path]:
     return {p.relative_to(base).as_posix(): p for p in sorted(base.rglob("*")) if p.is_file()}
 
@@ -130,7 +170,9 @@ def _add_assistant(target: Path, assistant: str, skills: list[Path], report: lis
         d.write_text(text)
     if assistant == "claude":
         _set_import(target / CLAUDE_MEMORY, CLAUDE_IMPORT, present=True)
-        report.append(f"  updated  .claude/ (skills/aidlc-*, {CLAUDE_MEMORY} imports .aidlc/AGENTS.md)")
+        _set_permissions(target / CLAUDE_SETTINGS, present=True)
+        report.append(f"  updated  .claude/ (skills/aidlc-*, {CLAUDE_MEMORY} imports .aidlc/AGENTS.md,"
+                      f" {CLAUDE_SETTINGS} lets Claude run .aidlc/bin/aidlc)")
     else:
         rule = target / CURSOR_RULE
         rule.parent.mkdir(parents=True, exist_ok=True)
@@ -143,6 +185,8 @@ def _drop_assistant(target: Path, assistant: str, skill_names: list[str], report
     if assistant == "claude":
         if _set_import(target / CLAUDE_MEMORY, CLAUDE_IMPORT, present=False):
             gone.append(CLAUDE_MEMORY)
+        if _set_permissions(target / CLAUDE_SETTINGS, present=False):
+            gone.append(CLAUDE_SETTINGS)
     elif _remove(target / CURSOR_RULE):
         gone.append(CURSOR_RULE)
     if gone:

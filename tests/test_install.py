@@ -45,6 +45,9 @@ class Install(unittest.TestCase):
             for rel in AIDLC + [".claude/skills/aidlc-build/SKILL.md"]:
                 self.assertTrue((t / rel).is_file(), rel)
             self.assertEqual((t / ".claude/CLAUDE.md").read_text(), "@../.aidlc/AGENTS.md\n")
+            perms = json.loads((t / ".claude/settings.json").read_text())["permissions"]
+            self.assertEqual(perms["allow"], ["Bash(.aidlc/bin/aidlc:*)"])
+            self.assertIn("Bash(.aidlc/bin/aidlc exec:*)", perms["ask"])
             self.assertFalse(list(t.rglob("__pycache__")))
 
     def test_cursor_only(self):
@@ -184,13 +187,15 @@ class Uninstall(unittest.TestCase):
             t = repo(tmp)
             (t / ".claude").mkdir()
             (t / ".claude/CLAUDE.md").write_text("Be terse.\n")
-            (t / ".claude/settings.json").write_text("{}")
+            mine = {"model": "x", "permissions": {"allow": ["Bash(make:*)"]}}
+            (t / ".claude/settings.json").write_text(json.dumps(mine))
             quiet(install, t, provider="github")
+            quiet(install, t, provider="github")                      # rules added once
             (t / ".aidlc/knowledge/glossary.md").write_text("team edits\n")
             (t / ".aidlc/knowledge/notes.md").write_text("new file\n")
             quiet(uninstall, t)
             self.assertEqual((t / ".claude/CLAUDE.md").read_text(), "Be terse.\n")
-            self.assertTrue((t / ".claude/settings.json").is_file())
+            self.assertEqual(json.loads((t / ".claude/settings.json").read_text()), mine)
             self.assertFalse((t / ".claude/skills").exists())
             self.assertEqual(sorted(p.name for p in (t / ".aidlc").iterdir()), ["knowledge"])
             self.assertEqual(sorted(p.name for p in (t / ".aidlc/knowledge").iterdir()), ["glossary.md", "notes.md"])

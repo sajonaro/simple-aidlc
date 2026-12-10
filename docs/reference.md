@@ -7,7 +7,7 @@ Lookup tables. To get started, see [setup.md](setup.md).
 ## Commands
 
 `.aidlc/bin/aidlc <command>`; every command takes `--help`. Assistants run it
-from the shell. To get the same commands as `aidlc_*` MCP tools instead, add the
+from the shell; Claude Code is allowed to without asking (`.claude/settings.json`). To get the same commands as `aidlc_*` MCP tools instead, add the
 server for yourself (it is kept outside the repo):
 `claude mcp add aidlc -- sh .aidlc/bin/aidlc mcp`.
 
@@ -36,7 +36,7 @@ Types: `request`, `epic`, `story`, `task`, `bug`. Guide topics: `process`,
 | `--claude` · `--cursor` | which assistants get aidlc's workflows (default: Claude Code only). Naming one removes the other's aidlc files |
 | `--templates` · `--no-templates` | add the host's issue and PR templates (`.github/`, `.gitlab/` or `.azuredevops/`, the only files a host reads at the repo root), or remove the unchanged ones again (default: none). Without them the PO adds the request labels by hand ([po-guide.md](po-guide.md)) |
 | `--force` | on install, also overwrite your team's files |
-| `AIDLC_REF=v0.8.0` | install a given tag or branch (default: `main`) |
+| `AIDLC_REF=v0.8.1` | install a given tag or branch (default: `main`) |
 | `GH_TOKEN` · `GITLAB_TOKEN` · `AZURE_DEVOPS_EXT_PAT` | log in with a token instead of `auth login` (`GH_TOKEN` is also needed to install while aidlc's repo is private) |
 | `AIDLC_HOSTS="github gitlab"` | put several host CLIs in the image |
 | `AIDLC_NATIVE=1` | skip Docker, use local Python 3.9+ |
@@ -55,7 +55,7 @@ path, and only for what you chose:
 | `.aidlc/` | launcher, code, Dockerfile, workflows (`skills/`), these docs (`docs/`), `AGENTS.md` (the rules for assistants) | always; replaced on every upgrade |
 | `.aidlc/knowledge/`, `.aidlc/inbox/` | the product's memory, material to digest | created once, then yours |
 | `.aidlc/config.json` | the board's settings | written by `aidlc setup` |
-| `.claude/skills/aidlc-*`, `.claude/CLAUDE.md` | the workflows as `/commands`; one line importing `.aidlc/AGENTS.md` (the rest of the file is yours) | Claude Code |
+| `.claude/skills/aidlc-*`, `.claude/CLAUDE.md`, `.claude/settings.json` | the workflows as `/commands`; one line importing `.aidlc/AGENTS.md`; permission for Claude to run `.aidlc/bin/aidlc` without asking, except `exec`, `setup`, `install` and `uninstall` (the rest of both files is yours) | Claude Code |
 | `.cursor/commands/aidlc-*`, `.cursor/rules/aidlc.mdc` | the workflows as commands; the rules | `--cursor` |
 | `.github/`, `.gitlab/` or `.azuredevops/` | issue and PR templates | `--templates` |
 

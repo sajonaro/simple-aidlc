@@ -15,7 +15,8 @@ curl -fsSL https://raw.githubusercontent.com/sajonaro/simple-aidlc/main/install.
 ```
 
 Everything goes into `.aidlc/`, plus the workflows in `.claude/` for Claude
-Code. Nothing is added at the root of your repo. Using Cursor, or want the
+Code, with permission to run aidlc's commands without asking each time (commit
+it: the team gets the same). Nothing is added at the root of your repo. Using Cursor, or want the
 host's issue and PR templates for the PO? Add options, e.g.
 `| sh -s -- --cursor --templates`. All options and what goes where:
 [reference.md](reference.md#settings).
