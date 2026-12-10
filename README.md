@@ -26,18 +26,19 @@ Two knobs, both optional:
 For example `sh install.sh --ai-harness cursor --source-control github`. More
 examples: `sh install.sh --help` or [setup.md](docs/setup.md#1-install).
 
-Your product's memory goes into `docs/knowledge/` and `docs/inbox/`; aidlc's
-tooling into `.aidlc/` and `.claude/`, which never enter git.
-
+What you get: the product's memory in `docs/knowledge/` and `docs/inbox/` (commit
+these), and aidlc's tooling in `.aidlc/` and `.claude/`, which never enter git.
 Then open the repo in your AI assistant and say **"teach me aidlc"**.
 
-Already have aidlc in your repo? Skip the install and just say it.
+**Joining a team that uses aidlc?** Its tooling isn't in git, so run the same
+two lines (with your own `--ai-harness`), then `.aidlc/bin/aidlc setup` to
+connect to the team's board. The Product Owner installs nothing.
 
 ## Read
 
 | | |
 |---|---|
-| [setup.md](docs/setup.md) | add aidlc to a project, by hand |
+| [setup.md](docs/setup.md) | add aidlc to a project, the knobs, upgrade, uninstall |
 | [po-guide.md](docs/po-guide.md) | for the Product Owner |
 | [developer-guide.md](docs/developer-guide.md) | for developers and reviewers |
 | [process.md](docs/process.md) | the rules everyone shares |

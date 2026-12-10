@@ -6,8 +6,8 @@
 >
 > ```bash
 > curl -fsSLO https://raw.githubusercontent.com/sajonaro/simple-aidlc/main/install.sh
-> sh install.sh               # Cursor: sh install.sh --ai-harness cursor
-> .aidlc/bin/aidlc setup                    # finds the team's board
+> sh install.sh               # Cursor user? sh install.sh --ai-harness cursor
+> .aidlc/bin/aidlc setup       # connects your clone to the team's board
 > ```
 
 The product's memory. **Read this index, then only the sections a task needs.**

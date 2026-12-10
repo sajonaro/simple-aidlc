@@ -4,18 +4,19 @@
 
 ```bash
 curl -fsSLO https://raw.githubusercontent.com/sajonaro/simple-aidlc/main/install.sh
-sh install.sh                 # add your team's knobs, e.g. --ai-harness cursor
-.aidlc/bin/aidlc setup
+sh install.sh                 # Cursor user? sh install.sh --ai-harness cursor
+.aidlc/bin/aidlc setup        # connects your clone to the team's board
 ```
 
-Setup may ask you to log in first (`.aidlc/bin/aidlc doctor` prints how).
-aidlc's tooling and board settings aren't in git, so this puts them in place;
-setup finds the team's board and changes nothing that is committed. Then
-ask your AI assistant **"teach me aidlc"**: it walks you through this page.
+Why: aidlc's tooling and board settings aren't in git, so each clone gets its
+own. The install changes nothing that's committed, and setup finds the board
+the team already has. `--ai-harness` is your own choice (`claude`, `cursor`
+or `claude,cursor`); the host is read from the git remote, or say it with
+`--source-control github|gitlab|ado`. More: `sh install.sh --help`.
 
-**Before your first task:** that's all. The first command
-prepares itself, and if your login to GitHub, GitLab or Azure DevOps is
-missing, `.aidlc/bin/aidlc doctor` prints the one command that fixes it.
+If setup can't reach your host, you aren't logged in: `.aidlc/bin/aidlc doctor`
+prints the one command that fixes it. Then ask your AI assistant **"teach me
+aidlc"**: it walks you through this page.
 
 ## Your day, with an assistant
 
@@ -32,7 +33,9 @@ In Claude Code these are slash commands. In other assistants, say "follow
 | review someone's PR | `/aidlc-review 17` (in a fresh session) |
 | write the weekly status for the PO | `/aidlc-status` |
 
-The first time, approve the `aidlc` tools when your assistant asks.
+Claude Code runs aidlc's commands without asking, except `exec`, `setup`,
+`install` and `uninstall`. Other assistants ask the first time: approve
+`.aidlc/bin/aidlc`.
 
 ## The rules
 

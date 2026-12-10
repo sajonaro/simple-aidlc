@@ -14,7 +14,7 @@ from .core import STAGES, AidlcError, strip_frontmatter
 
 TOPICS = {
     "process": ("process.md", "stages, roles, Definition of Ready and Done, team rules"),
-    "setup": ("setup.md", "add aidlc to a project: once, by one person"),
+    "setup": ("setup.md", "add aidlc to a project (the first person), and the install knobs"),
     "reference": ("reference.md", "installer options, what lands where, Docker, the CLI, how hosts store the board"),
     "po": ("po-guide.md", "the Product Owner's guide: browser only"),
     "developer": ("developer-guide.md", "shape, build and review work, with or without an assistant"),
@@ -104,8 +104,10 @@ from `docs/knowledge/README.md`). The PO works only in the browser.
 - **Developer:** shapes requests into stories, builds them on their own
   branch, opens a PR. Topic `developer`.
 - **Reviewer:** reviews PRs against the acceptance criteria. Topic `developer`.
-- **Whoever adds aidlc to the project (once):** topic `setup`. If the board
-  is already connected (see below), nobody else needs it.
+- **Every developer, once per clone:** install, then `aidlc setup`, which
+  finds the team's board (aidlc's files aren't in git). Topic `developer`.
+- **Whoever adds aidlc to the project first:** topic `setup`. The PO
+  installs nothing.
 
 ## Workflows (an assistant follows these; in Claude Code they are /commands)
 {flows}

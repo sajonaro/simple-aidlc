@@ -8,10 +8,9 @@ terminal.
 
 ## Your four steps
 
-1. **Bring work in.** Open a new issue and pick the **Request** form. Write it
-   the way you'd tell a colleague; rough is fine. No **Request** form? Your
-   team installed aidlc without it: write a plain issue and add the labels from
-   the table below, or the team won't see it. For a long document (PRD,
+1. **Bring work in.** Open a new issue. If there's a **Request** form, pick
+   it; if not, add the labels from the table below, or the team won't see it.
+   Write it the way you'd tell a colleague; rough is fine. For a long document (PRD,
    notes), upload it into the repo's `docs/inbox/` folder instead.
 2. **Answer questions.** Filter the board by the label **`needs-po`**. Reply in
    a comment, then remove the label. Questions block the work, so try to answer

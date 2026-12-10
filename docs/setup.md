@@ -1,8 +1,8 @@
 # Add aidlc to a project
 
-Done **once per project, by one person**. Joining a repo that already has
-aidlc? Skip this page: read [developer-guide.md](developer-guide.md) or
-[po-guide.md](po-guide.md).
+For the person who brings aidlc to a project. Joining a repo that already uses
+it? Read [developer-guide.md](developer-guide.md) (three lines to get going) or
+[po-guide.md](po-guide.md) (nothing to install).
 
 You need **Docker**. Nothing else.
 
@@ -29,15 +29,19 @@ sh install.sh --source-control ado                           # Azure DevOps
 sh install.sh --ai-harness cursor --source-control github    # both knobs
 ```
 
-`sh install.sh --help` shows the same. The script deletes itself when done;
-download it again to upgrade, and it remembers your knobs. For the PO's issue
-and PR templates add `--templates`; everything else: [reference.md](reference.md#settings).
+`sh install.sh --help` shows the same. The script deletes itself when done.
 
-Your project's content goes into `docs/knowledge/` and `docs/inbox/`: commit
-them. Everything else is a dot-file that never enters git: aidlc's tooling in
-`.aidlc/`, and for Claude Code the workflows in `.claude/` with permission to
-run aidlc's commands without asking. No committed file changes, not even
-`.gitignore`, so each developer runs these two lines once after cloning.
+**The PO's Request form:** add `--templates` to also install the host's issue
+and PR templates (`.gitlab/`, `.github/` or `.azuredevops/`; committed, as
+hosts only read them from git). Without them the PO adds two labels by hand
+([po-guide.md](po-guide.md)). Every other option: [reference.md](reference.md#settings).
+
+**What you get:** your project's content in `docs/knowledge/` and `docs/inbox/`
+(commit these). Everything else is a dot-file that never enters git: aidlc's
+tooling in `.aidlc/`, and for Claude Code the workflows in `.claude/` with
+permission to run aidlc's commands without asking. No committed file changes,
+not even `.gitignore`. That's why every developer installs once per clone
+([developer-guide.md](developer-guide.md)).
 
 ## 2. Let your assistant do the rest
 
@@ -63,7 +67,7 @@ reuses that and you can skip the login line.
    ```bash
    aidlc exec gh auth login                 # log in to GitHub (once)
    aidlc exec gh auth refresh -s project    # allow access to project boards
-   aidlc setup --owner <your-user-or-org>   # create the board and labels
+   aidlc setup --owner <your-user-or-org>   # create the board and labels (or find them)
    ```
    Then on the board: set the view to **Column by → Stage**, and turn on
    **Workflows → Auto-add to project**.
@@ -73,7 +77,7 @@ reuses that and you can skip the login line.
 
    ```bash
    aidlc exec glab auth login               # log in to GitLab (once)
-   aidlc setup                              # create the board and labels
+   aidlc setup                              # create the board and labels (or find them)
    ```
    </details>
 
@@ -98,7 +102,8 @@ reuses that and you can skip the login line.
    after installing, and online for the PO, who doesn't install anything:
    <https://github.com/sajonaro/simple-aidlc/tree/main/docs>.
 
-**Upgrade:** run the install line again. Your own files are never overwritten.
+**Upgrade:** download and run `install.sh` again; it remembers your knobs.
+Your team's files are never overwritten (untouched templates are refreshed).
 From an older layout, the upgrade moves `knowledge/` and `inbox/` into `docs/`
 and clears aidlc's files from the repo root; commit that.
 

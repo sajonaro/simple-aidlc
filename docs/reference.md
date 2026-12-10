@@ -7,9 +7,9 @@ Lookup tables. To get started, see [setup.md](setup.md).
 ## Commands
 
 `.aidlc/bin/aidlc <command>`; every command takes `--help`. Assistants run it
-from the shell; Claude Code is allowed to without asking (`.claude/settings.local.json`). To get the same commands as `aidlc_*` MCP tools instead, add the
-server for yourself (it is kept outside the repo):
-`claude mcp add aidlc -- sh .aidlc/bin/aidlc mcp`.
+from the shell; Claude Code may without asking (`.claude/settings.local.json`).
+For the same commands as `aidlc_*` MCP tools instead, add the server for
+yourself (kept outside the repo): `claude mcp add aidlc -- sh .aidlc/bin/aidlc mcp`.
 
 | To | Command |
 |---|---|
@@ -29,21 +29,23 @@ Types: `request`, `epic`, `story`, `task`, `bug`. Guide topics: `process`,
 
 ## Settings
 
+`sh install.sh --help` prints the two knobs with examples.
+
 | Setting | Effect |
 |---|---|
-| `install.sh` / `uninstall.sh` argument `path` | install into, or remove from, another folder (default: current) |
-| `--ai-harness claude\|cursor` | which AI assistant gets aidlc's workflows; give it twice for both (default: `claude`). Naming one removes the other's aidlc files |
+| `--ai-harness claude\|cursor\|claude,cursor` | which AI assistant gets aidlc's workflows (default: `claude`). Naming one removes the other's aidlc files. Each developer picks their own |
 | `--source-control github\|gitlab\|ado` | where the board lives; `ado` is Azure DevOps (default: read from the `origin` remote) |
+| `install.sh` / `uninstall.sh` argument `path` | install into, or remove from, another folder (default: current) |
 | `--templates` · `--no-templates` | add the host's issue and PR templates (`.github/`, `.gitlab/` or `.azuredevops/`, the only files a host reads at the repo root), or remove the unchanged ones again (default: none). Without them the PO adds the request labels by hand ([po-guide.md](po-guide.md)) |
 | `--force` | on install, also overwrite your team's files |
-| `AIDLC_REF=v0.11.1` | install a given tag or branch (default: `main`) |
+| `AIDLC_REF=v0.11.2` | install a given tag or branch (default: `main`) |
 | `GH_TOKEN` · `GITLAB_TOKEN` · `AZURE_DEVOPS_EXT_PAT` | log in with a token instead of `auth login` (`GH_TOKEN` is also needed to install while aidlc's repo is private) |
 | `AIDLC_HOSTS="github gitlab"` | put several host CLIs in the image |
 | `AIDLC_NATIVE=1` | skip Docker, use local Python 3.9+ |
 
 Options go after the script: `sh install.sh --ai-harness cursor --templates`.
-An upgrade without them keeps the last choice. The script deletes itself after
-a successful run. From a clone of aidlc:
+An upgrade without them keeps this clone's last choice. The script deletes
+itself after a successful run. From a clone of aidlc:
 `bin/aidlc install ../my-product`.
 
 ## What's in your repo
@@ -60,10 +62,10 @@ cloning, runs the install line and `aidlc setup`, which finds the team's board
 | `docs/knowledge/`, `docs/inbox/` | the product's memory, material to digest | yes | created once, then yours (files nobody edited follow aidlc's template on upgrade) |
 | `.github/`, `.gitlab/` or `.azuredevops/` | issue and PR templates (hosts only read them from git) | yes | `--templates` |
 | `.aidlc/` | launcher, code, Dockerfile, workflows (`skills/`), these docs (`docs/`), `AGENTS.md` (the rules for assistants), `config.json` (the board, from `setup`), `installed.json` (your install choices) | no | always; replaced on every install |
-| `.claude/skills/aidlc-*` | the workflows as `/commands` | no | Claude Code |
-| `.claude/CLAUDE.md` | one line importing `.aidlc/AGENTS.md` | no | Claude Code |
-| `.claude/settings.local.json` | permission to run `.aidlc/bin/aidlc` without asking, except `exec`, `setup`, `install` and `uninstall` | no | Claude Code |
-| `.cursor/commands/aidlc-*`, `.cursor/rules/aidlc.mdc` | the workflows as commands; the rules | no | `--cursor` |
+| `.claude/skills/aidlc-*` | the workflows as `/commands` | no | `--ai-harness claude` (default) |
+| `.claude/CLAUDE.md` | one line importing `.aidlc/AGENTS.md` | no | `--ai-harness claude` (default) |
+| `.claude/settings.local.json` | permission to run `.aidlc/bin/aidlc` without asking, except `exec`, `setup`, `install` and `uninstall` | no | `--ai-harness claude` (default) |
+| `.cursor/commands/aidlc-*`, `.cursor/rules/aidlc.mdc` | the workflows as commands; the rules | no | `--ai-harness cursor` |
 
 A file in these places that git already tracks stays tracked: ignore rules only
 apply to new files. Azure DevOps: a change to `work_item_types` or `states` in
@@ -79,10 +81,11 @@ ignore rules earlier versions wrote (in `.gitignore`, `.aidlc/` and
 to `.claude/settings.local.json`. If aidlc's files were committed, it prints
 the command to stop tracking them. Commit the result.
 
-**On uninstall:** `.aidlc/` goes, including `config.json`, and so do aidlc's
-files in `.claude/` and `.cursor/` and its section in `.git/info/exclude`. The team's files (`docs/knowledge/`,
-`docs/inbox/`, the templates) go only while unchanged since install, or
-identical to aidlc's template; the rest stay.
+**On uninstall** (`sh uninstall.sh`, downloaded like `install.sh`): `.aidlc/`
+goes, including `config.json`, and so do aidlc's files in `.claude/` and
+`.cursor/` and its section in `.git/info/exclude`. The team's files
+(`docs/knowledge/`, `docs/inbox/`, the templates) go only while unchanged since
+install, or identical to aidlc's template; the rest stay.
 
 ## Docker
 
