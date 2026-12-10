@@ -30,7 +30,7 @@ In Claude Code these are slash commands. In other assistants, say "follow
 | make a story ready to build | `/aidlc-refine 42` |
 | plan a story before building | `/aidlc-plan 42` |
 | build it and open the PR | `/aidlc-build 42` |
-| review someone's PR | `/aidlc-review 17` (in a fresh session) |
+| review someone's PR | `/aidlc-review 17` (it starts a reviewer with a clean context) |
 | write the weekly status for the PO | `/aidlc-status` |
 
 Claude Code runs aidlc's commands without asking, except `exec`, `setup`,
