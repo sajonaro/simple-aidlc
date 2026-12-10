@@ -11,17 +11,20 @@ You need **Docker**. Nothing else.
 In the root of your product repo:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/sajonaro/simple-aidlc/main/install.sh | sh
+curl -fsSLO https://raw.githubusercontent.com/sajonaro/simple-aidlc/main/install.sh
+sh install.sh --ai-harness claude --source-control gitlab
 ```
+
+`--ai-harness`: `claude` or `cursor` (give it twice for both). `--source-control`:
+`github`, `gitlab` or `ado` (Azure DevOps); left out, it's read from your git
+remote. The script deletes itself when done. Want the host's issue and PR templates for the PO? Add `--templates`.
+All options and what goes where: [reference.md](reference.md#settings).
 
 Your project's content goes into `docs/knowledge/` and `docs/inbox/`: commit
 them. Everything else is a dot-file that never enters git: aidlc's tooling in
 `.aidlc/`, and for Claude Code the workflows in `.claude/` with permission to
 run aidlc's commands without asking. No committed file changes, not even
-`.gitignore`, so each developer runs this same line once after cloning. Using Cursor, or want
-the host's issue and PR templates for the PO? Add options, e.g.
-`| sh -s -- --cursor --templates`. All options and what goes where:
-[reference.md](reference.md#settings).
+`.gitignore`, so each developer runs these two lines once after cloning.
 
 ## 2. Let your assistant do the rest
 
@@ -89,7 +92,8 @@ and clears aidlc's files from the repo root; commit that.
 **Uninstall:** in the root of the repo,
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/sajonaro/simple-aidlc/main/uninstall.sh | sh
+curl -fsSLO https://raw.githubusercontent.com/sajonaro/simple-aidlc/main/uninstall.sh
+sh uninstall.sh
 ```
 
 or `.aidlc/bin/aidlc uninstall`. Files your team changed in `docs/knowledge/`,

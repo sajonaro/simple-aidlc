@@ -3,13 +3,14 @@
 **After cloning, once:** with Docker running, in the repo root, run
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/sajonaro/simple-aidlc/main/install.sh | sh
+curl -fsSLO https://raw.githubusercontent.com/sajonaro/simple-aidlc/main/install.sh
+sh install.sh --ai-harness claude         # Cursor: --ai-harness cursor
+.aidlc/bin/aidlc setup
 ```
 
-and then `.aidlc/bin/aidlc setup` (log in first if it asks: `.aidlc/bin/aidlc
-doctor` prints how). aidlc's tooling and board settings aren't in git, so this
-puts them in place; setup finds the team's board and changes nothing that is
-committed. Using Cursor? Add `| sh -s -- --cursor` to the install line. Then
+Setup may ask you to log in first (`.aidlc/bin/aidlc doctor` prints how).
+aidlc's tooling and board settings aren't in git, so this puts them in place;
+setup finds the team's board and changes nothing that is committed. Then
 ask your AI assistant **"teach me aidlc"**: it walks you through this page.
 
 **Before your first task:** that's all. The first command

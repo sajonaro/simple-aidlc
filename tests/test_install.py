@@ -183,7 +183,7 @@ class Install(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             subprocess.run(["git", "init", "-q", tmp], check=True)
             env = {**os.environ, "AIDLC_SOURCE": str(ROOT), "AIDLC_NATIVE": "1"}
-            subprocess.run(["sh", "-s", "--", "--claude", "--gitlab", "--templates"],
+            subprocess.run(["sh", "-s", "--", "--ai-harness", "claude", "--source-control", "gitlab", "--templates"],
                            input=(ROOT / "install.sh").read_text(),
                            cwd=tmp, env=env, capture_output=True, text=True, check=True)
             self.assertEqual(top(Path(tmp)), [".aidlc", ".claude", ".gitlab", "docs"])
@@ -201,11 +201,25 @@ class Install(unittest.TestCase):
 
     def test_cli_flags(self):
         from aidlc_cli.cli import build_parser
-        a = build_parser().parse_args(["install", ".", "--claude", "--gitlab", "--templates"])
-        self.assertEqual((a.provider, a.claude, a.cursor, a.templates), ("gitlab", True, False, True))
-        a = build_parser().parse_args(["install", ".", "--no-templates"])
-        self.assertIs(a.templates, False)
+        parse = build_parser().parse_args
+        a = parse(["install", ".", "--ai-harness", "claude", "--ai-harness", "cursor",
+                   "--source-control", "ado", "--templates"])
+        self.assertEqual((a.assistants, a.provider, a.templates), (["claude", "cursor"], "azure", True))
+        a = parse(["install", ".", "--claude", "--gitlab", "--no-templates"])     # older spellings
+        self.assertEqual((a.assistants, a.provider, a.templates), (["claude"], "gitlab", False))
+        a = parse(["install", "."])
+        self.assertEqual((a.assistants, a.provider, a.templates), (None, None, None))
+        with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+            parse(["install", ".", "--source-control", "svn"])
 
+    def test_launcher_reads_the_host_from_the_options(self):
+        script = (ROOT / "bin/aidlc").read_text()
+        fn = script[script.index("provider_arg() {"):script.index("}\n", script.index("provider_arg() {")) + 2]
+        for args, want in ((["x", "--source-control", "ado"], "azure"), (["--source-control=gitlab"], "gitlab"),
+                           (["--github"], "github"), (["x"], "")):
+            out = subprocess.run(["sh", "-c", fn + 'provider_arg "$@"', "sh", *args],
+                                 capture_output=True, text=True, check=True).stdout.strip()
+            self.assertEqual(out, want, args)
 
 def legacy(t: Path, agents_extra: str = "", claude_extra: str = "Be terse.\n") -> None:
     """Turn a fresh install into what 0.7 left: the team's folders and aidlc's files at the root."""

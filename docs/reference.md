@@ -32,17 +32,18 @@ Types: `request`, `epic`, `story`, `task`, `bug`. Guide topics: `process`,
 | Setting | Effect |
 |---|---|
 | `install.sh` / `uninstall.sh` argument `path` | install into, or remove from, another folder (default: current) |
-| `--github` · `--gitlab` · `--azure` (or `--provider X`) | override the host detected from `origin` |
-| `--claude` · `--cursor` | which assistants get aidlc's workflows (default: Claude Code only). Naming one removes the other's aidlc files |
+| `--ai-harness claude\|cursor` | which AI assistant gets aidlc's workflows; give it twice for both (default: `claude`). Naming one removes the other's aidlc files |
+| `--source-control github\|gitlab\|ado` | where the board lives; `ado` is Azure DevOps (default: read from the `origin` remote) |
 | `--templates` · `--no-templates` | add the host's issue and PR templates (`.github/`, `.gitlab/` or `.azuredevops/`, the only files a host reads at the repo root), or remove the unchanged ones again (default: none). Without them the PO adds the request labels by hand ([po-guide.md](po-guide.md)) |
 | `--force` | on install, also overwrite your team's files |
-| `AIDLC_REF=v0.10.0` | install a given tag or branch (default: `main`) |
+| `AIDLC_REF=v0.11.0` | install a given tag or branch (default: `main`) |
 | `GH_TOKEN` · `GITLAB_TOKEN` · `AZURE_DEVOPS_EXT_PAT` | log in with a token instead of `auth login` (`GH_TOKEN` is also needed to install while aidlc's repo is private) |
 | `AIDLC_HOSTS="github gitlab"` | put several host CLIs in the image |
 | `AIDLC_NATIVE=1` | skip Docker, use local Python 3.9+ |
 
-Installer options go after `sh -s --`, e.g. `sh -s -- --cursor --templates`.
-An upgrade without them keeps the last choice. From a clone of aidlc:
+Options go after the script: `sh install.sh --ai-harness cursor --templates`.
+An upgrade without them keeps the last choice. The script deletes itself after
+a successful run. From a clone of aidlc:
 `bin/aidlc install ../my-product`.
 
 ## What's in your repo

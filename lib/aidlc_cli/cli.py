@@ -57,10 +57,19 @@ def _print_item(item: Item) -> None:
 # commands
 # --------------------------------------------------------------------------- #
 
+SOURCE_CONTROL = {"github": "github", "gitlab": "gitlab", "ado": "azure", "azure": "azure"}
+
+
+def _source_control(value: str) -> str:
+    try:
+        return SOURCE_CONTROL[value.lower()]
+    except KeyError:
+        raise argparse.ArgumentTypeError(f"'{value}': choose github, gitlab or ado") from None
+
+
 def cmd_install(args) -> int:
-    assistants = [a for a in ("claude", "cursor") if getattr(args, a)]
     install(Path(args.target), provider=args.provider, force=args.force,
-            assistants=assistants or None, templates=args.templates)
+            assistants=args.assistants, templates=args.templates)
     return 0
 
 
@@ -348,13 +357,17 @@ def build_parser() -> argparse.ArgumentParser:
 
     s = sub.add_parser("install", help="install or upgrade the process in a project repo")
     s.add_argument("target")
-    host = s.add_mutually_exclusive_group()
-    host.add_argument("--provider", choices=["github", "gitlab", "azure"], help="default: from the target's remote")
-    for h in ("github", "gitlab", "azure"):
-        host.add_argument(f"--{h}", dest="provider", action="store_const", const=h, help=f"same as --provider {h}")
-    s.add_argument("--claude", action="store_true", help="workflows for Claude Code (.claude/)")
-    s.add_argument("--cursor", action="store_true", help="workflows for Cursor (.cursor/). "
-                   "Neither flag: as last time, else Claude Code only; naming one removes the other's files")
+    s.add_argument("--ai-harness", dest="assistants", action="append", choices=["claude", "cursor"],
+                   help="the AI assistant to set up: claude or cursor; repeat for both (default: as last "
+                        "time, else claude). Naming one removes the other's aidlc files")
+    s.add_argument("--source-control", dest="provider", type=_source_control, metavar="{github,gitlab,ado}",
+                   help="where the board lives (default: read from the repo's 'origin' remote)")
+    # Older spellings, still accepted.
+    for name in ("claude", "cursor"):
+        s.add_argument(f"--{name}", dest="assistants", action="append_const", const=name, help=argparse.SUPPRESS)
+    s.add_argument("--provider", type=_source_control, help=argparse.SUPPRESS)
+    for name, value in (("github", "github"), ("gitlab", "gitlab"), ("azure", "azure"), ("ado", "azure")):
+        s.add_argument(f"--{name}", dest="provider", action="store_const", const=value, help=argparse.SUPPRESS)
     t = s.add_mutually_exclusive_group()
     t.add_argument("--templates", dest="templates", action="store_const", const=True,
                    help="add the host's issue and PR templates (.github/, .gitlab/, .azuredevops/)")

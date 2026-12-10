@@ -1,8 +1,10 @@
 #!/bin/sh
 # Remove aidlc from the current git repo. Needs Docker, and curl or wget.
 #
-#   curl -fsSL https://raw.githubusercontent.com/sajonaro/simple-aidlc/main/uninstall.sh | sh
-#   ... | sh -s -- [path]
+#   curl -fsSLO https://raw.githubusercontent.com/sajonaro/simple-aidlc/main/uninstall.sh
+#   sh uninstall.sh [path]
+#
+# Downloaded into a repo like above, this file deletes itself when done.
 #
 # Removed: .aidlc/ and aidlc's files in .claude/ and .cursor/ (and, for installs
 # before 0.8, at the repo root). The team's files (docs/knowledge/, docs/inbox/,
@@ -45,6 +47,11 @@ main() {
 
   # </dev/null: when this script is piped into sh, stdin is the script itself.
   sh "$src/bin/aidlc" uninstall "$target" </dev/null
+
+  # A copy downloaded into the repo goes; aidlc's own checkout (with bin/aidlc) keeps it.
+  if [ "$(basename "$0")" = uninstall.sh ] && [ -f "$0" ] && [ ! -f "$(dirname "$0")/bin/aidlc" ]; then
+    rm -f "$0"
+  fi
 }
 
 # Same as in install.sh.

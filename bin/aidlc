@@ -35,11 +35,13 @@ case "$(pwd -P)/" in "$ROOT"/*) WORKDIR=$(pwd -P) ;; *) WORKDIR=$ROOT ;; esac
 provider_arg() {
   while [ $# -gt 0 ]; do
     case "$1" in
-      --provider) echo "${2:-}"; return ;;
-      --provider=*) echo "${1#--provider=}"; return ;;
-      --github|--gitlab|--azure) echo "${1#--}"; return ;;
+      --source-control|--provider) v=${2:-} ;;
+      --source-control=*|--provider=*) v=${1#*=} ;;
+      --github|--gitlab|--azure|--ado) v=${1#--} ;;
+      *) shift; continue ;;
     esac
-    shift
+    [ "$v" = ado ] && v=azure
+    echo "$v"; return
   done
 }
 hosts() {
@@ -76,7 +78,7 @@ case "${1:-}" in install|uninstall)                 # they may write into anothe
   cmd=$1; shift; target=""; skip=""
   for a in "$@"; do
     if [ -n "$skip" ]; then skip=""; continue; fi
-    case "$a" in --provider) skip=1 ;; -*) ;; *) [ -z "$target" ] && target=$a ;; esac
+    case "$a" in --provider|--source-control|--ai-harness) skip=1 ;; -*) ;; *) [ -z "$target" ] && target=$a ;; esac
   done
   [ "$cmd" = uninstall ] && [ -z "$target" ] && target=.
   [ -n "$target" ] && [ -d "$target" ] || die "$cmd: '$target' is not a directory"

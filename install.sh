@@ -1,17 +1,21 @@
 #!/bin/sh
 # Install or upgrade aidlc in the current git repo. Needs Docker, and curl or wget.
 #
-#   curl -fsSL https://raw.githubusercontent.com/sajonaro/simple-aidlc/main/install.sh | sh
+#   curl -fsSLO https://raw.githubusercontent.com/sajonaro/simple-aidlc/main/install.sh
+#   sh install.sh --ai-harness claude --source-control gitlab
 #
-# Options go after `sh -s --`:
-#   ... | sh -s -- [path] [--github|--gitlab|--azure] [--claude] [--cursor]
-#                  [--templates|--no-templates] [--force]
-#   e.g. ... | sh -s -- --cursor --templates
-# Default: everything in .aidlc/, the workflows in .claude/ for Claude Code, no
-# host templates. An upgrade without options keeps the last choice.
+# Options (all optional):
+#   --ai-harness claude|cursor        the AI assistant; repeat for both (default: claude)
+#   --source-control github|gitlab|ado   where the board lives (default: from 'origin')
+#   --templates | --no-templates      the host's issue and PR templates (default: none)
+#   --force                           also overwrite the team's files
+#   [path]                            the repo to install into (default: here)
+# An upgrade without options keeps the last choice. Downloaded into a repo like
+# above, this file deletes itself when done. Piping works too:
+#   curl -fsSL .../install.sh | sh -s -- --ai-harness claude
 #
 # Environment:
-#   AIDLC_REF=v0.10.0   install a tag or branch (default: main)
+#   AIDLC_REF=v0.11.0   install a tag or branch (default: main)
 #   GH_TOKEN=...       needed while the aidlc repo is private
 #   AIDLC_REPO=o/r     install from a fork
 #   AIDLC_SOURCE=dir   install from a local checkout (no download)
@@ -54,6 +58,11 @@ main() {
   # </dev/null: when this script is piped into sh, stdin is the script itself.
   # install prints the next step itself.
   sh "$src/bin/aidlc" install "$target" "$@" </dev/null
+
+  # A copy downloaded into the repo goes; aidlc's own checkout (with bin/aidlc) keeps it.
+  if [ "$(basename "$0")" = install.sh ] && [ -f "$0" ] && [ ! -f "$(dirname "$0")/bin/aidlc" ]; then
+    rm -f "$0"
+  fi
 }
 
 fetch() {

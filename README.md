@@ -12,13 +12,15 @@ from the browser alone.
 You need Docker. In the root of your repo:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/sajonaro/simple-aidlc/main/install.sh | sh
+curl -fsSLO https://raw.githubusercontent.com/sajonaro/simple-aidlc/main/install.sh
+sh install.sh --ai-harness claude --source-control gitlab
 ```
 
-Your product's memory goes into `docs/knowledge/` and `docs/inbox/`; aidlc's
-tooling into `.aidlc/` and `.claude/`, which never enter git. Nothing else at
-the root of your repo, and no committed file changes. Cursor, or issue templates for the PO: see
-[setup.md](docs/setup.md#1-install).
+`--ai-harness`: `claude` or `cursor`. `--source-control`: `github`, `gitlab`
+or `ado` (Azure DevOps). Your product's memory goes
+into `docs/knowledge/` and `docs/inbox/`; aidlc's tooling into `.aidlc/` and
+`.claude/`, which never enter git. Nothing else at the root of your repo, and no
+committed file changes. More: [setup.md](docs/setup.md#1-install).
 
 Then open the repo in your AI assistant and say **"teach me aidlc"**.
 
