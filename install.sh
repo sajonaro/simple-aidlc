@@ -3,7 +3,7 @@
 # Usage and examples: `sh install.sh --help` (the text is in usage() below).
 #
 # Environment:
-#   AIDLC_REF=v0.11.5   install a tag or branch (default: main)
+#   AIDLC_REF=v0.11.6   install a tag or branch (default: main)
 #   GH_TOKEN=...       needed while the aidlc repo is private
 #   AIDLC_REPO=o/r     install from a fork
 #   AIDLC_SOURCE=dir   install from a local checkout (no download)

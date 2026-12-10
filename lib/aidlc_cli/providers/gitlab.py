@@ -1,5 +1,9 @@
 """GitLab: Issues + an issue Board whose lists are scoped labels `stage::<Stage>`.
 
+A closed issue is Done, whatever its label says: GitLab closes an issue when the MR
+that says `Closes #n` merges, without touching labels. aidlc fixes such a stale label
+the next time it reads the issue.
+
 A stage move adds the new `stage::` label and removes the others in one request.
 Paid plans would drop the old one anyway (scoped labels); GitLab Free does not,
 so aidlc does it itself and works the same on every plan. Uses `glab api` only.
@@ -98,8 +102,13 @@ class GitLab(Provider):
     # backlog -------------------------------------------------------------- #
     def _item(self, d: dict) -> Item:
         labels, stage = _split_labels(d.get("labels"))
+        closed = d.get("state") != "opened"
+        if closed and stage not in (None, "Done"):
+            self.set_stage(d["iid"], "Done")     # closed by a merged MR: the label didn't follow
+        if closed and stage is not None:
+            stage = "Done"
         return Item(number=d["iid"], title=d["title"], body=d.get("description") or "",
-                    state="open" if d.get("state") == "opened" else "closed",
+                    state="closed" if closed else "open",
                     labels=labels, assignees=[a["username"] for a in d.get("assignees") or []],
                     stage=stage, url=d.get("web_url", ""))
 
@@ -132,6 +141,9 @@ class GitLab(Provider):
             fields["remove_labels"] = ",".join(remove_labels)
         if close:
             fields["state_event"] = "close"
+            others = [f"{STAGE_PREFIX}{s}" for s in STAGES if s != "Done"]
+            fields["add_labels"] = ",".join([*add_labels, f"{STAGE_PREFIX}Done"])
+            fields["remove_labels"] = ",".join([*remove_labels, *others])
         cmd_fields = {k: v for k, v in fields.items() if v is not None}
         if assign_me:
             current = self.api(f"{self.base}/issues/{number}")

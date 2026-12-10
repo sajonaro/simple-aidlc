@@ -108,6 +108,39 @@ class GitLabAdapter(unittest.TestCase):
         self.assertTrue(shell.calls[0][2].startswith("projects/grp%2Fapp/merge_requests?state=all"))
 
 
+class GitLabClosed(unittest.TestCase):
+    """A merged MR closes its issue but leaves the stage label: closed means Done."""
+
+    def issue(self, state, labels):
+        return {"iid": 1, "title": "T", "state": state, "labels": labels}
+
+    def test_closed_issue_is_done_and_its_label_is_fixed(self):
+        shell = patch_run(self, FakeShell().on(
+            ["glab", "api", "projects/grp%2Fapp/issues/1", "--hostname", "gitlab.com", "-X", "GET"],
+            self.issue("closed", ["type:task", "stage::In Review"])))
+        self.assertEqual(get_provider(GL_CFG).get(1).stage, "Done")
+        put = [c for c in shell.calls if "PUT" in c][0]
+        self.assertIn("add_labels=stage::Done", put)
+        self.assertIn("remove_labels=stage::Inbox,stage::Shaping,stage::Todo,stage::In Progress,stage::In Review", put)
+
+    def test_closed_done_issue_needs_no_write(self):
+        shell = patch_run(self, FakeShell().on(["glab", "api"], self.issue("closed", ["stage::Done"])))
+        self.assertEqual(get_provider(GL_CFG).get(1).stage, "Done")
+        self.assertFalse([c for c in shell.calls if "PUT" in c])
+
+    def test_open_issue_keeps_its_stage(self):
+        shell = patch_run(self, FakeShell().on(["glab", "api"], self.issue("opened", ["stage::In Review"])))
+        self.assertEqual(get_provider(GL_CFG).get(1).stage, "In Review")
+        self.assertFalse([c for c in shell.calls if "PUT" in c])
+
+    def test_closing_sets_done(self):
+        shell = patch_run(self, FakeShell())
+        get_provider(GL_CFG).update(1, close=True)
+        put = shell.calls[0]
+        self.assertIn("state_event=close", put)
+        self.assertIn("add_labels=stage::Done", put)
+
+
 class GitLabErrors(unittest.TestCase):
     """Some glab versions print a 4xx error body and still exit 0: it must not pass as data."""
 

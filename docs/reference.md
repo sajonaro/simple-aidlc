@@ -38,7 +38,7 @@ Types: `request`, `epic`, `story`, `task`, `bug`. Guide topics: `process`,
 | `install.sh` / `uninstall.sh` argument `path` | install into, or remove from, another folder (default: current) |
 | `--templates` · `--no-templates` | add the host's issue and PR templates (`.github/`, `.gitlab/` or `.azuredevops/`, the only files a host reads at the repo root), or remove the unchanged ones again (default: none). Without them the PO adds the request labels by hand ([po-guide.md](po-guide.md)) |
 | `--force` | on install, also overwrite your team's files |
-| `AIDLC_REF=v0.11.5` | install a given tag or branch (default: `main`) |
+| `AIDLC_REF=v0.11.6` | install a given tag or branch (default: `main`) |
 | `GH_TOKEN` · `GITLAB_TOKEN` · `AZURE_DEVOPS_EXT_PAT` | log in with a token instead of `auth login` (`GH_TOKEN` is also needed to install while aidlc's repo is private) |
 | `AIDLC_HOSTS="github gitlab"` | put several host CLIs in the image |
 | `AIDLC_NATIVE=1` | skip Docker, use local Python 3.9+ |
@@ -107,4 +107,6 @@ Bash; paths with spaces aren't supported yet.
 | CLI in the image | `gh` | `glab` | `az` + azure-devops extension |
 
 GitLab works on every plan, Free included: when aidlc moves an issue it removes
-the other `stage::` labels itself, so an issue is never in two columns.
+the other `stage::` labels itself, so an issue is never in two columns. A closed issue
+counts as Done: when a merged MR closes it, aidlc sets `stage::Done` the next time it
+reads the issue.
